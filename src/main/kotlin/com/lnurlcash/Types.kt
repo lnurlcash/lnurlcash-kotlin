@@ -21,6 +21,9 @@ public data class NoteInfo(
      * was built with `requireMintPubkey = false`.
      */
     public val mintPubkey: String?,
+    public val fees: MintFee,
+    public val payLink: String,
+    public val signature: String?,
 )
 
 /**
@@ -51,14 +54,21 @@ public data class SplitNotes(
  *
  * This means the payment is IN FLIGHT. It does not mean the note is spent: the
  * service pays asynchronously and only burns the note once the payment settles,
- * restoring it if the payment fails. A failed melt is never reported back - it
- * is only observable as the note becoming spendable again.
+ * restoring it if the payment fails. Poll [verifyUrl] before treating the
+ * note as burned or looking it up to confirm restoration.
  */
 public data class MeltReceipt(
     public val invoice: String?,
     /** A LUD-21 style URL proving this exact payment settled, if offered. */
     public val verifyUrl: String?,
 )
+
+/** Settlement status at a melt's verification URL. */
+public sealed interface MeltStatus {
+    public data object InFlight : MeltStatus
+    public data class Settled(public val preimage: String?) : MeltStatus
+    public data object Failed : MeltStatus
+}
 
 /**
  * A rotate or merge into an output the caller named: a hash, or a Part 2
@@ -158,6 +168,7 @@ public data class NoteOwner(
 public data class Cs1(
     public val amountMsat: Long,
     public val signature: String,
+    public val signedAt: Long,
 )
 
 /** A note that was settled against what the service says it is really worth. */
@@ -168,16 +179,10 @@ public data class SettledNote(
     public val callback: String,
 )
 
-/**
- * What a mint withholds: [baseFeeMsat] plus [feePpm] of the amount, and
- * LUD-26's [addressFeeMsat] for registering a Lightning Address. The address
- * fee is null when the mint does not advertise one: refuse to pay a
- * registration invoice then.
- */
-public data class MintFee @JvmOverloads constructor(
+/** Fees charged when value enters the mint, expressed in msat and parts per million. */
+public data class MintFee(
     public val baseFeeMsat: Long,
     public val feePpm: Long,
-    public val addressFeeMsat: Long? = null,
 )
 
 public data class PayRequest(
@@ -214,6 +219,7 @@ public data class PayRequest(
      * has nowhere to put the commitment.
      */
     public val namesMintOutput: Boolean,
+    public val isLightningAddress: Boolean,
 )
 
 public data class Invoice(
@@ -221,6 +227,7 @@ public data class Invoice(
     public val verifyUrl: String?,
     /** LUD-11: absent on the wire MUST be read as true. */
     public val disposable: Boolean,
+    public val creditMsat: Long? = null,
 )
 
 public data class InvoiceStatus(

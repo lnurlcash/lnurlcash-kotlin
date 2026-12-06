@@ -47,65 +47,30 @@ library built with 2.4 cannot be consumed by anything below 2.3 — which
 includes the Kotlin 2.2 built into AGP 9. Anything from Kotlin 2.0 upward can
 use this, and a consumer on a later Kotlin keeps their own stdlib.
 
-## Read this before you use any LNURLcash library on the JVM
+## Wire protocol and settlement
 
-Every LNURLcash mutation — rotate, split, merge, melt — is an HTTP **GET**.
-HTTP considers GET idempotent, so clients retry one freely when a connection
-fails mid-flight. An LNURLcash mutation is emphatically *not* idempotent: the
-first attempt burns the input note.
+This branch tracks LUD-25 and LUD-26 at `b071263`, with conformance 0.19.0.
+Note lookups send the public reference as `p`. The spend stays in the wallet
+until it submits a swap or melt.
 
-For most of this draft's life that was fatal. A service applied a rotate, the
-connection dropped, a retrying client sent it again, got `"invalid or already
-spent k1"` for the second attempt, and reported a **definitive rejection**. The
-caller concluded nothing had happened and discarded the fresh secret — which
-was the only copy of the note the service had just minted. The money was gone,
-and every layer had behaved reasonably.
+Rotate, split and merge send a form-encoded POST. Each output has a `p`
+and each output except the last has an `amount`; the last receives the
+remainder. The mint returns the output certificates in the same order in
+`c`. Persist every fresh secret on `Unknown` or `Unverifiable`.
 
-The JDK's own `java.net.http.HttpClient` does exactly that resend, and offers
-no way to switch it off. That is why this library depends on OkHttp and builds
-its default client with `retryOnConnectionFailure(false)`. It was not theory:
-running this library against a mock mint that hangs up mid-mutation failed two
-tests before the transport was changed.
+Melt sends a LUD-03 GET with the invoice in `pr`. Use the note's advertised
+withdrawal bounds when choosing the payment amount. The lower bound lets a
+whole-sat invoice melt a note that has a millisatoshi remainder. The mint
+keeps any remainder. After `OK`, poll the receipt's verification URL with
+`fetchMeltStatus` to learn whether the payment settled or the note was restored.
 
-**LUD-25 has since closed the hole at the other end.** A service MUST now
-answer a byte-identical rotate, split or merge with the success it already
-returned, signature and all. So this library re-sends one whose answer was lost
-— deliberately, bounded, and never a melt — and a dropped connection usually
-resolves into a `Confirmed` outcome instead of an `Unknown`.
+`mutationRetries` bounds retries after a lost answer (default one extra
+attempt). Each retry reuses the original request and outputs, or the same
+melt invoice. The client disables transport-level retries and redirects.
 
-`mutationRetries` sets how many extra attempts (default 1; `0` restores the old
-give-up-at-once behaviour). Only rotate, split and merge — never a melt, which
-carries `pr`, is paid asynchronously and has no replay guarantee — and only an
-ambiguous failure, never a refusal the service actually considered. The re-sent
-request is byte-identical, because the replay is matched on the k1 set, `h`,
-`h2` and `amount`.
-
-Transport-level retries stay off regardless: a deliberate retry this library
-counts is a different thing from an invisible one it does not. **If you supply
-your own client, it must have retries disabled.**
-
-## Legacy signatures and cp1 certificates
-
-The reference mint returns a raw Part 1 signature for a legacy hash output
-when a signer is available, and may omit it in no-signer mode. This library
-accepts that omission by default and preserves any signature received.
-
-A `cp1` output is owed its `cs1` certificate whatever the options say. A
-mutation the service confirms without one comes back as
-`MutationOutcome.Unverifiable`: its own case, because the mutation **landed**,
-the note is real, and whatever stands behind it is the only key to it. Persist
-it before anything else.
-
-`fetchNoteInfo` throws for a `withdrawRequest` that publishes no valid
-`mintPubkey`, the key a certificate verifies against.
-
-- `LnurlcashClient(requireSignatures = true)` demands the raw Part 1
-  signature over a hash output, matching the committed reference wallet.
-  An unsigned one is then `Unverifiable` too, carrying the fresh secrets.
-- `LnurlcashClient(requireMintPubkey = false)` admits a Part 1-only service
-  that publishes no `mintPubkey`.
-
-If you want a note a recipient can check offline, hold a `cp1` note.
+`LnurlcashClient()` requires a certificate for each swap output and a
+`mintPubkey` on note lookups. An explicit `requireSignatures = false` admits
+unsigned bearer outputs for compatibility.
 
 ## Usage
 
@@ -127,8 +92,7 @@ when (val outcome = client.rotate(info.callback, info.k1)) {
             NoteFate.UNKNOWN -> {}             // keep everything, try again later
         }
     }
-    // landed, without a signature it was owed: only under requireSignatures
-    // for this plain rotate, and always for a cp1 output left uncertified
+    // landed without a required certificate
     is MutationOutcome.Unverifiable -> save(outcome.newSecrets)
 }
 ```
@@ -143,6 +107,13 @@ is the whole point.
 
 `getOrThrow()` exists for when you genuinely do not care, and says so.
 
+### Minting
+
+Pass the parsed `PayRequest` to `requestMintInvoice` or
+`requestMintInvoiceWithHash`. The client checks the advertised fees and
+returns the invoice's `creditMsat`, the amount the note will hold. Persist
+the note's spend before paying the invoice.
+
 ## Notes keyed by a public key (LUD-25) and LUD-26 derivation
 
 Every note is a taproot output key `Q`, written `cp1...`. The wallet keeps the
@@ -154,7 +125,7 @@ signing and checking one take the domain. A bearer note (a 64-hex preimage) is
 the same thing with a hashlock for a spending condition. The mint's
 certificate, `cs1...`, carries the note amount in its prefix using BOLT 11
 amount rules and contains the signature over
-`LNURLcash:<domain>:<amount_msat>:<hex(Q)>`. A recipient can therefore recover
+`LNURLcash:<domain>:<amount_msat>:<hex(Q)>:<t>`. A recipient can therefore recover
 the amount and the mint signature, and check the note offline.
 
 LUD-26 says how a wallet derives those keys from a seed: plain BIP-32 below a
@@ -176,7 +147,7 @@ val ck1 = encodeCk1(signNoteOwnership(key.secretKey, "mint.example")) // the bea
 client.rotateWithHash(info.callback, oldK1, cp1)
 
 verifyNoteSignature(ck1, "mint.example", amountMsat, cs1, mintPubkey)   // offline
-val certificate = decodeCs1WithAmount(cs1)!!                  // amount + signature
+val certificate = decodeCs1WithAmount(cs1)!!                  // amount, signature and Unix time
 
 // a share, for a Lightning Address
 val node = deriveShareNode(s, account = 0, share = 0)         // bearer material
@@ -190,14 +161,11 @@ below 2^31), so it reads the same from Java.
 `deriveWalletNoteKey`, `deriveChangeNoteKey` and `deriveShareNoteKey` are the
 same call without the wrapper. `NoteKey.toString()` does not print the secret.
 
-`encodeCs1WithAmount`, `decodeCs1WithAmount` and
-`isCs1WithAmount` are the current wire API. The fixed-prefix `encodeCs1`,
-`decodeCs1` and `isCs1` remain for legacy notes; `decodeAnyCs1` and `isAnyCs1`
-are migration helpers. `verifyNoteSignature` also reads a certificate a mint
-signed before luds `92abbb3`, which names no domain; decode the certificate
-separately if the application needs to compare its carried amount with another
-value. `verifyNoteSignatureHash` checks the current certificate only, over a
-`hex(Q)` you name.
+`encodeCs1WithAmount(amountMsat, signatureHex, signedAt)`,
+`decodeCs1WithAmount` and `isCs1WithAmount` use the current timed certificate.
+The four-byte timestamp follows the recoverable signature and is covered by
+it. Refresh earlier certificates from the mint before relying on them for
+offline verification. The existing spend stays readable.
 
 Registration proofs are signed by the share's own key and bound to the service,
 the lowercased username and, for `register` and `update`, the `cx1` put on
@@ -226,9 +194,8 @@ String next = LnurlcashKt.deriveNotePubkey(cx1, 0L);
 The wire takes both kinds. A `ck1` goes anywhere a k1 does. An output goes
 anywhere an output does as a `cp1` or a bearer note's hash:
 `requestMintInvoiceWithHash` sends it as the comment (a hash also sends `h`),
-`rotateWithHash`, `splitWithHash` and `mergeWithHash` send it as `p1`/`p2`
-whichever it is, and `buildNoteInfoUrlByHash` sends it as `p`. `h`/`h2` are no
-longer sent.
+`rotateWithHash`, `splitWithHash` and `mergeWithHash` send it as repeated
+`p` form fields. `buildNoteInfoUrlByHash` uses `p` in the lookup URL.
 
 `noteIdOf(k1)` is the id a mint files any spend under, `hex(Q)`, and
 `noteLookupOf(k1)` what to look a note up by without disclosing it: the hash
@@ -238,7 +205,7 @@ deterministic from its note key and domain, so seed recovery reproduces it byte
 for byte. The decoder and lookup helpers also accept the old 65-byte
 recoverable-ECDSA shape so existing notes remain spendable; rotate those into
 a current 96-byte Schnorr `ck1` rather than issuing new legacy values. Compare
-notes by id, never by k1; `fetchNoteInfo` compares a mint's echo that way too.
+notes by id. `fetchNoteInfo` checks the spend locally and looks it up by its public reference.
 
 Three things worth knowing:
 

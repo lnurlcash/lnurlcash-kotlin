@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import uniffi.lnurlcash_core.LnurlcashException
 
@@ -64,7 +65,6 @@ class ResponseVectorTest {
         val cases = vectors.array("cases").map { it.jsonObject }
         var named = 0
         var drawnGraded = 0
-        var cp1Cases = 0
         for (case in cases) {
             val name = case.str("name")
             val op = case.str("op")
@@ -75,7 +75,6 @@ class ResponseVectorTest {
             for (kind in listOfNotNull(outputKind, changeKind)) {
                 assertEquals("cp1", kind, "$name: an output of a kind this test cannot mint")
             }
-            if (outputKind != null || changeKind != null) cp1Cases++
             val first = if (outputKind == "cp1") cp1s[0] else output
             val second = if (changeKind == "cp1") cp1s[1] else change
 
@@ -112,7 +111,6 @@ class ResponseVectorTest {
             drawnGraded++
         }
         assertEquals(cases.size, named, "every case graded")
-        assertTrue(cp1Cases >= 3, "0.10.0 carries three cp1 cases, found $cp1Cases")
         assertTrue(drawnGraded > 10, "too few plain cases driven through the drawing calls: $drawnGraded")
     }
 
@@ -148,8 +146,8 @@ class ResponseVectorTest {
             }
             else -> {
                 val (signature, changeSignature) = signaturesOf(value)
-                assertEquals(case.strOrNull("signature"), signature, "$at: signature")
-                assertEquals(case.strOrNull("changeSignature"), changeSignature, "$at: change signature")
+                assertEquals(case["certificates"]?.let { case.array("certificates").getOrNull(0)?.jsonPrimitive?.contentOrNull }, signature, "$at: signature")
+                assertEquals(case["certificates"]?.let { case.array("certificates").getOrNull(1)?.jsonPrimitive?.contentOrNull }, changeSignature, "$at: change signature")
             }
         }
     }

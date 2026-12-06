@@ -41,64 +41,56 @@ class Part2WireTest {
 
     private val k1 = "11".repeat(32)
 
-    // ---- the echo on an informational GET ----
-
-    private fun withdrawInfo(echoed: String): String =
-        """{"tag":"withdrawRequest","callback":"https://mint.example/w/cb","k1":"$echoed",""" +
-            """"minWithdrawable":21000,"maxWithdrawable":21000,"mintPubkey":"$mintPubkey"}"""
-
     @Test
-    fun `a service echoing the same ck1, any case, has named the same note`() {
-        val ours = notes[0].str("ck1")
-
-        for (echoed in listOf(ours, ours.uppercase())) {
-            CannedService(withdrawInfo(echoed)).use { service ->
-                val info = runBlocking {
-                    LnurlcashClient().fetchNoteInfo("${service.url}/w?k1=$ours&amount=21000")
-                }
-                assertEquals(21_000, info.maxWithdrawableMsat, echoed)
-                assertEquals(noteIdOf(ours), noteIdOf(info.k1), echoed)
-                // the ck1 went out as itself, never as its id
-                assertEquals(ours, service.param("k1"))
+    fun `an informational lookup sends the public reference alone`() {
+        val body = """{"tag":"withdrawRequest","callback":"https://mint.example/w/cb",
+            "minWithdrawable":21000,"maxWithdrawable":21000,"payLink":"https://mint.example/p",
+            "lnurlcash":{"mintPubkey":"$mintPubkey","fees":{"base_msat":0,"ppm":0}}}"""
+        CannedService(body).use { service ->
+            val ours = encodeCk1(signNoteOwnership(notes[0].str("noteSecretKey"), service.url))
+            val info = runBlocking {
+                LnurlcashClient().fetchNoteInfo("${service.url}/w?k1=$ours&amount=21000")
             }
+            assertEquals(21_000, info.maxWithdrawableMsat)
+            assertEquals(ours, info.k1)
+            assertEquals("GET", service.requests.single().method)
+            assertEquals(noteLookupOf(ours), service.param("p"))
+            assertNull(service.param("k1"))
+            assertNull(service.param("amount"))
         }
     }
 
     @Test
-    fun `a service echoing a different note, or no note, is refused`() {
-        val ours = notes[0].str("ck1")
-        val refused = listOf(
-            notes[1].str("ck1"), // another note on the same branch
-            k1, // a Part 1 secret
-            noteIdOf(ours)!!, // the note's id is not its k1
-            "zz", // nothing at all
-        )
-        for (echoed in refused) {
-            CannedService(withdrawInfo(echoed)).use { service ->
-                val failure = runCatching {
-                    runBlocking { LnurlcashClient().fetchNoteInfo("${service.url}/w?k1=$ours&amount=21000") }
-                }.exceptionOrNull()
-                assertTrue(failure is LnurlcashException.Protocol, "$echoed must be refused, got $failure")
+    fun `a key signed for a different mint is rejected locally`() {
+        CannedService("{}").use { service ->
+            assertFailsWith<LnurlcashException.RequestRefused> {
+                runBlocking {
+                    LnurlcashClient().fetchNoteInfo("${service.url}/w?k1=${notes[0].str("ck1")}")
+                }
             }
+            assertTrue(service.requests.isEmpty())
         }
     }
 
     // ---- mutations into outputs the caller holds ----
 
     @Test
-    fun `a ck1 rotates into a cp1, which goes as p1`() {
+    fun `a ck1 rotates into a cp1, which goes in the form body`() {
         val ours = notes[4].str("ck1")
         val output = notes[1] // the note certificates[1] covers, at 21000 msat
         val certificate = part2.array("certificates")[1].jsonObject
         assertEquals(output.str("notePubkey"), certificate.str("notePubkey"))
 
-        CannedService("""{"status":"OK","sig":"${certificate.str("cs1")}"}""").use { service ->
+        CannedService("""{"status":"OK","c":["${certificate.str("cs1")}"]}""").use { service ->
             val outcome = runBlocking {
                 LnurlcashClient().rotateWithHash("${service.url}/w/cb", ours, output.str("cp1"))
             }
             assertTrue(outcome is MutationOutcome.Confirmed, "got $outcome")
             assertEquals(listOf(ours), service.params("k1"))
-            assertEquals(output.str("cp1"), service.param("p1"))
+            assertEquals(output.str("cp1"), service.param("p"))
+            assertEquals("POST", service.requests.single().method)
+            assertTrue(service.requests.single().contentType.orEmpty().startsWith("application/x-www-form-urlencoded"))
+            assertNull(service.requests.single().uri.rawQuery)
             assertNull(service.param("h"))
 
             // what came back checks against the output alone, as a watcher
@@ -111,24 +103,23 @@ class Part2WireTest {
     }
 
     @Test
-    fun `a hash output goes as p1, like a cp1`() {
+    fun `a hash output uses the p form field`() {
         val hash = hashK1(k1)
-        CannedService("""{"status":"OK","sig":"aa"}""").use { service ->
+        CannedService("""{"status":"OK","c":["aa"]}""").use { service ->
             val outcome = runBlocking {
                 LnurlcashClient().rotateWithHash("${service.url}/w/cb", notes[0].str("ck1"), hash)
             }
             assertTrue(outcome is MutationOutcome.Confirmed, "got $outcome")
-            // LUD-25 names every output p1, a bearer note's hash included; h is no longer sent
-            assertEquals(hash, service.param("p1"))
+            assertEquals(hash, service.param("p"))
             assertNull(service.param("h"))
         }
     }
 
     @Test
-    fun `a split names a key and a hash under p1 and p2 alike`() {
+    fun `a split preserves the output order in the form body`() {
         val cp1 = notes[1].str("cp1")
         val hash = hashK1(k1)
-        val body = """{"status":"OK","sig":"aa","sig2":"bb"}"""
+        val body = """{"status":"OK","c":["aa","bb"]}"""
 
         CannedService(body).use { service ->
             val outcome = runBlocking {
@@ -137,8 +128,7 @@ class Part2WireTest {
             assertTrue(outcome is MutationOutcome.Confirmed, "got $outcome")
             assertEquals(HashedSplitNotes(signature = "aa", changeSignature = "bb"), outcome.value)
             assertEquals("5000", service.param("amount"))
-            assertEquals(cp1, service.param("p1"))
-            assertEquals(hash, service.param("p2"))
+            assertEquals(listOf(cp1, hash), service.params("p"))
             assertEquals(null to null, service.param("h") to service.param("h2"))
         }
         // and the other way round
@@ -146,8 +136,7 @@ class Part2WireTest {
             runBlocking {
                 LnurlcashClient().splitWithHash("${service.url}/w/cb", listOf(k1), 5_000, hash, cp1)
             }
-            assertEquals(hash, service.param("p1"))
-            assertEquals(cp1, service.param("p2"))
+            assertEquals(listOf(hash, cp1), service.params("p"))
             assertEquals(null to null, service.param("h") to service.param("h2"))
         }
     }
@@ -156,13 +145,13 @@ class Part2WireTest {
     fun `a merge takes a Part 1 secret and a Part 2 note together`() {
         val ck1 = notes[0].str("ck1")
         val cp1 = notes[2].str("cp1")
-        CannedService("""{"status":"OK","sig":"aa"}""").use { service ->
+        CannedService("""{"status":"OK","c":["aa"]}""").use { service ->
             val outcome = runBlocking {
                 LnurlcashClient().mergeWithHash("${service.url}/w/cb", listOf(k1, ck1), cp1)
             }
             assertTrue(outcome is MutationOutcome.Confirmed, "got $outcome")
             assertEquals(listOf(k1, ck1), service.params("k1"))
-            assertEquals(cp1, service.param("p1"))
+            assertEquals(cp1, service.param("p"))
         }
     }
 
@@ -196,7 +185,7 @@ class Part2WireTest {
         // reference-wallet parity refuses it, still with nothing to hand back.
         val hash = hashK1("22".repeat(32))
         CannedService("""{"status":"OK"}""").use { service ->
-            val outcome = runBlocking { LnurlcashClient().rotateWithHash("${service.url}/w/cb", k1, hash) }
+            val outcome = runBlocking { LnurlcashClient(requireSignatures = false).rotateWithHash("${service.url}/w/cb", k1, hash) }
             assertTrue(outcome is MutationOutcome.Confirmed, "got $outcome")
             assertNull(outcome.value.signature)
         }
@@ -211,13 +200,20 @@ class Part2WireTest {
 
     // ---- minting to a key ----
 
-    private val invoice = """{"pr":"lnbc210n1pjqrstuvwxyz","disposable":false}"""
+    private val invoice = """{"pr":"lnbc210n1pjqrstuvwxyz","disposable":false,"lnurlcash":{"credit":21000}}"""
+
+    private fun CannedService.payRequest() = PayRequest(
+        callback = "$url/p/cb", minSendableMsat = 1_000, maxSendableMsat = 100_000,
+        metadata = "[]", withdrawLink = "$url/w", mintPubkey = mintPubkey,
+        mintFee = MintFee(0, 0), commentAllowed = 64, mintToHash = false,
+        namesMintOutput = true, isLightningAddress = false,
+    )
 
     @Test
     fun `a cp1 mints through the comment alone`() {
         val cp1 = notes[0].str("cp1")
         CannedService(invoice).use { service ->
-            runBlocking { LnurlcashClient().requestMintInvoiceWithHash("${service.url}/p/cb", 21_000, cp1) }
+            runBlocking { LnurlcashClient().requestMintInvoiceWithHash(service.payRequest(), 21_000, cp1) }
             assertEquals(cp1, service.param("comment"))
             assertNull(service.param("h"), "h is a hash-only extension")
             assertEquals("21000", service.param("amount"))
@@ -225,17 +221,17 @@ class Part2WireTest {
         // one spelling of it, whatever the caller was handed
         CannedService(invoice).use { service ->
             runBlocking {
-                LnurlcashClient().requestMintInvoiceWithHash("${service.url}/p/cb", 21_000, cp1.uppercase())
+                LnurlcashClient().requestMintInvoiceWithHash(service.payRequest(), 21_000, cp1.uppercase())
             }
             assertEquals(cp1, service.param("comment"))
         }
     }
 
     @Test
-    fun `a hash still mints through both comment and h`() {
+    fun `a hash mints through the comment and compatibility parameter`() {
         val hash = hashK1(k1)
         CannedService(invoice).use { service ->
-            runBlocking { LnurlcashClient().requestMintInvoiceWithHash("${service.url}/p/cb", 21_000, hash) }
+            runBlocking { LnurlcashClient().requestMintInvoiceWithHash(service.payRequest(), 21_000, hash) }
             assertEquals(hash, service.param("comment"))
             assertEquals(hash, service.param("h"))
         }
@@ -244,10 +240,10 @@ class Part2WireTest {
     @Test
     fun `nothing else is asked for an invoice`() {
         val mintSignature = part2.array("certificates")[0].jsonObject.str("signature")
-        for (bad in listOf(notes[0].str("ck1"), encodeCs1WithAmount(21_000, mintSignature), "not-a-32-byte-hash")) {
+        for (bad in listOf(notes[0].str("ck1"), encodeCs1WithAmount(21_000, mintSignature, 1_800_000_000u), "not-a-32-byte-hash")) {
             CannedService(invoice).use { service ->
                 assertFailsWith<LnurlcashException.RequestRefused>(bad) {
-                    runBlocking { LnurlcashClient().requestMintInvoiceWithHash("${service.url}/p/cb", 21_000, bad) }
+                    runBlocking { LnurlcashClient().requestMintInvoiceWithHash(service.payRequest(), 21_000, bad) }
                 }
                 assertEquals(0, service.requests.size, "$bad: nothing may be sent")
             }
@@ -269,7 +265,7 @@ class Part2WireTest {
     fun `nothing else has a note id`() {
         val ck1 = notes[0].str("ck1")
         val corrupted = ck1.dropLast(1) + if (ck1.last() == 'q') 'p' else 'q'
-        val cs1Shaped = encodeCs1WithAmount(21_000, part2.array("certificates")[0].jsonObject.str("signature"))
+        val cs1Shaped = part2.array("certificates")[0].jsonObject.str("cs1")
         for (bad in listOf("", "zz", "11".repeat(31), notes[0].str("cp1"), cs1Shaped, corrupted)) {
             assertNull(noteIdOf(bad), bad)
             assertNull(noteLookupOf(bad), bad)

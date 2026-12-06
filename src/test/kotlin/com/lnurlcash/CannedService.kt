@@ -40,11 +40,18 @@ internal class CannedService(vararg answers: Answer) : AutoCloseable {
     private val released = CountDownLatch(1)
     private val threads = Executors.newCachedThreadPool { Thread(it).apply { isDaemon = true } }
 
-    val requests: MutableList<URI> = CopyOnWriteArrayList()
+    data class Request(val method: String, val uri: URI, val body: String, val contentType: String?)
+
+    val requests: MutableList<Request> = CopyOnWriteArrayList()
 
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0).apply {
         createContext("/") { exchange ->
-            requests.add(exchange.requestURI)
+            requests.add(Request(
+                exchange.requestMethod,
+                exchange.requestURI,
+                exchange.requestBody.bufferedReader().use { it.readText() },
+                exchange.requestHeaders.getFirst("Content-Type"),
+            ))
             when (val answer = script[minOf(requests.size, script.size) - 1]) {
                 is Answer.Json -> {
                     val bytes = answer.body.toByteArray()
@@ -71,7 +78,8 @@ internal class CannedService(vararg answers: Answer) : AutoCloseable {
     /** Every value of [key] on the one request this service received. */
     fun params(key: String): List<String> {
         assertEquals(1, requests.size, "exactly one request")
-        return requests.single().toString().params(key)
+        val request = requests.single()
+        return parseParams(if (request.method == "POST") request.body else request.uri.rawQuery.orEmpty(), key)
     }
 
     fun param(key: String): String? = params(key).firstOrNull()
@@ -84,7 +92,10 @@ internal class CannedService(vararg answers: Answer) : AutoCloseable {
 }
 
 internal fun String.params(key: String): List<String> =
-    (URI(this).rawQuery ?: "").split('&')
+    parseParams(URI(this).rawQuery.orEmpty(), key)
+
+private fun parseParams(query: String, key: String): List<String> =
+    query.split('&')
         .filter { it.isNotEmpty() }
         .map { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('=', ""), Charsets.UTF_8) }
         .filter { it.first == key }

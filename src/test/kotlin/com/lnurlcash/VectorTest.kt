@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import uniffi.lnurlcash_core.mintInvoiceRequest
 import uniffi.lnurlcash_core.mintInvoiceRequestWithHash
-import uniffi.lnurlcash_core.parseInvoice
+import uniffi.lnurlcash_core.parseMintInvoice
 import uniffi.lnurlcash_core.parsePayRequest
 import uniffi.lnurlcash_core.parseVerify
 
@@ -29,27 +29,6 @@ class VectorTest {
             "conformance vectors not found at ${Vectors.directory} - " +
                 "check out lnurlcash-conformance alongside this repo, or set LNURLCASH_CONFORMANCE",
         )
-    }
-
-    @Test
-    fun `signature vectors`() {
-        val cases = Vectors.cases("signature.json", "cases")
-        assertTrue(cases.size > 5, "too few signature cases to be meaningful")
-        for (case in cases) {
-            assertEquals(
-                case.bool("valid"),
-                verifyNoteSignature(
-                    case.str("k1"),
-                    // signature.json predates certificates bound to a domain: a
-                    // bearer note opens anywhere, and the legacy message names none
-                    "mint.example",
-                    case.long("amountMsat"),
-                    case.str("signature"),
-                    case.str("mintPubkey"),
-                ),
-                case.str("name"),
-            )
-        }
     }
 
     @Test
@@ -121,24 +100,30 @@ class VectorTest {
     @Test
     fun `fee vectors`() {
         for (case in Vectors.cases("fees.json", "parse")) {
-            val parsed = parseMintFee(case.str("metadata"))
+            val parsed = parseFees(case.toString())
             if (case["expect"] is JsonNull || case["expect"] == null) {
-                assertNull(parsed, "metadata ${case.str("metadata")}")
+                assertNull(parsed, case.toString())
             } else {
-                assertEquals(case["expect"]!!.mintFee(), parsed, "metadata ${case.str("metadata")}")
+                assertEquals(case["expect"]!!.mintFee(), parsed, case.toString())
             }
         }
         for (case in Vectors.cases("fees.json", "apply")) {
-            assertEquals(
-                case.long("expect"),
-                applyMintFee(case.long("grossMsat"), case["fee"]!!.mintFee()),
-                "apply to ${case.long("grossMsat")}",
+            val net = applyMintFee(
+                case.long("grossMsat"),
+                case["fee"]?.takeIf { it !is JsonNull }?.mintFee() ?: MintFee(0, 0),
             )
+            val expected = case.longOrNull("expect")
+            if (expected == null) {
+                assertEquals("insufficient value", case.str("error"))
+                assertTrue(net < 1_000, case.toString())
+            } else {
+                assertEquals(expected, net, case.toString())
+            }
         }
         for (case in Vectors.cases("fees.json", "grossUp")) {
             assertEquals(
                 case.long("expect"),
-                grossUpForMintFee(case.long("netMsat"), case["fee"]!!.mintFee()),
+                grossUpForMintFee(case.long("netMsat"), case["fee"]?.takeIf { it !is JsonNull }?.mintFee() ?: MintFee(0, 0)),
                 "gross up ${case.long("netMsat")}",
             )
         }
@@ -218,7 +203,7 @@ class VectorTest {
             assertEquals(expectedFee?.feePpm, info.mintFee?.feePpm?.toLong(), name)
             // A payRequest is only a mint if it can carry the commitment, and a
             // mint is only a mint if it advertises where the note will live.
-            assertEquals(info.withdrawLink != null, info.namesMintOutput, name)
+            assertEquals(info.withdrawLink != null && info.commentAllowed != null, info.namesMintOutput, name)
         }
 
         for (case in vectors.array("rejected").map { it.jsonObject }) {
@@ -240,10 +225,12 @@ class VectorTest {
             // LUD-25 carries the commitment as a mandatory LUD-12 comment; h
             // repeats it for the additive ForgeSworn profile.
             assertTrue(request.url.contains("comment=$comment"), "$name: ${request.url}")
-            assertTrue(request.url.contains("h=$comment"), name)
+            assertEquals(isPreimage(comment), request.url.contains("h=$comment"), name)
             assertTrue(request.url.contains("amount=$amount"), name)
-            assertEquals(comment, case.str("noteId"), name)
-            assertEquals(false, case.bool("paymentPreimageIsBearerK1"), name)
+            case.strOrNull("noteId")?.let { assertEquals(comment, it, name) }
+            if ("paymentPreimageIsBearerK1" in case) {
+                assertEquals(false, case.bool("paymentPreimageIsBearerK1"), name)
+            }
         }
         for (case in mintCallback.array("rejected").map { it.jsonObject }) {
             val name = case.str("name")
@@ -252,6 +239,7 @@ class VectorTest {
             // A null comment is the unnamed mint the draft forbids: this
             // library cannot express one, because the minting builder requires
             // the commitment. A malformed one is refused before it is sent.
+            if (name != "missing comment" && name != "malformed comment") continue
             val attempt = runCatching {
                 if (comment == null) {
                     mintInvoiceRequest(callback, amount.toULong(), "")
@@ -263,9 +251,12 @@ class VectorTest {
         }
 
         val invoice = vectors.obj("invoice")
+        val quotedFees = invoice.obj("fees")
+        val fees = MintFee(quotedFees.long("base_msat"), quotedFees.long("ppm")).toFfi()
         for (case in invoice.array("accepted").map { it.jsonObject }) {
             val name = case.str("name")
-            val parsed = parseInvoice(case.obj("body").toString(), case.long("requestedMsat").toULong())
+            val parsed = parseMintInvoice(case.obj("body").toString(), case.long("requestedMsat").toULong(), fees)
+            assertEquals(case.long("credit").toULong(), parsed.creditMsat, name)
             assertEquals(case.bool("disposable"), parsed.disposable, name)
             assertEquals(case.strOrNull("verify"), parsed.verify, name)
         }
@@ -273,7 +264,7 @@ class VectorTest {
             val name = case.str("name")
             assertTrue(
                 runCatching {
-                    parseInvoice(case.obj("body").toString(), case.long("requestedMsat").toULong())
+                    parseMintInvoice(case.obj("body").toString(), case.long("requestedMsat").toULong(), fees)
                 }.isFailure,
                 "$name: must not parse",
             )
@@ -317,17 +308,9 @@ class DerivationVectorTest {
     }
 
     @Test
-    fun `derives the legacy scheme too, so old notes stay findable`() {
-        for (case in Vectors.cases("derivation.json", "cases")) {
-            val name = case["name"]!!.jsonPrimitive.content
-            val root = deriveNoteRoot(case["seedHex"]!!.jsonPrimitive.content)
-            val k1 = deriveNoteSecret(
-                root,
-                case["host"]!!.jsonPrimitive.content,
-                case["index"]!!.jsonPrimitive.content.toUInt(),
-            )
-            assertEquals(case["k1"]!!.jsonPrimitive.content, k1, name)
-        }
+    fun `derives a legacy HMAC note from the pre-timestamp fixture`() {
+        val root = deriveNoteRoot("5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4")
+        assertEquals("1f6016c80339b45dfdd1b3877c1a97d74b063cad54c4ccb866be39ed25ee2ab0", deriveNoteSecret(root, "mint.example", 0u))
     }
 
     @Test

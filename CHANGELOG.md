@@ -3,6 +3,14 @@
 Semantic versioning. While the LUD-25 draft is unmerged, `0.x` minor bumps may
 carry breaking changes; pin an exact version.
 
+## Unreleased
+
+- Track LUD-25 and LUD-26 at `b071263` and pin conformance 0.19.0.
+- Regenerate bindings for the pinned Rust core. Use form POST swaps, public
+  note lookups and timed certificates. Keep legacy spend recovery.
+- Read structured fees, validate mint credit from a parsed `PayRequest`,
+  poll melt settlement and sign tagged LUD-26 registration proofs.
+
 ## 0.4.0 - 2026-11-05
 
 Breaking, for wallets as much as for code. `core.sha` moves to lnurlcash-core

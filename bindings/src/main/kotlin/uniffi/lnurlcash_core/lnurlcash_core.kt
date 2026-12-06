@@ -933,6 +933,14 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -948,6 +956,8 @@ internal interface UniffiLib : Library {
 
     }
 
+    fun uniffi_lnurlcash_core_fn_func_address_proof_digest(`action`: RustBuffer.ByValue,`domain`: RustBuffer.ByValue,`username`: RustBuffer.ByValue,`cx1`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_ambiguous_outcome(`detail`: RustBuffer.ByValue,`newSecrets`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_apply_mint_fee(`grossMsat`: Long,`fee`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -976,15 +986,11 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_check_time_claim(`locktime`: Int,`sequence`: Int,`now`: Long,`lockedAt`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    fun uniffi_lnurlcash_core_fn_func_decode_any_cs1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_decode_bolt11_amount_msat(`pr`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_decode_ck1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_decode_cp1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    fun uniffi_lnurlcash_core_fn_func_decode_cs1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_decode_cs1_with_amount(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1024,9 +1030,7 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_encode_cp1(`pubkeyXOnlyHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    fun uniffi_lnurlcash_core_fn_func_encode_cs1(`signatureHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    fun uniffi_lnurlcash_core_fn_func_encode_cs1_with_amount(`amountMsat`: Long,`signatureHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    fun uniffi_lnurlcash_core_fn_func_encode_cs1_with_amount(`amountMsat`: Long,`signatureHex`: RustBuffer.ByValue,`t`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_encode_cw1(`cw1`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1044,15 +1048,11 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_is_allowed_service_url(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    fun uniffi_lnurlcash_core_fn_func_is_any_cs1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): Byte
     fun uniffi_lnurlcash_core_fn_func_is_bolt11_invoice(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     fun uniffi_lnurlcash_core_fn_func_is_ck1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     fun uniffi_lnurlcash_core_fn_func_is_cp1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): Byte
-    fun uniffi_lnurlcash_core_fn_func_is_cs1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     fun uniffi_lnurlcash_core_fn_func_is_cs1_with_amount(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
@@ -1061,6 +1061,8 @@ internal interface UniffiLib : Library {
     fun uniffi_lnurlcash_core_fn_func_is_cx1(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     fun uniffi_lnurlcash_core_fn_func_is_preimage(`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    fun uniffi_lnurlcash_core_fn_func_is_valid_username(`username`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     fun uniffi_lnurlcash_core_fn_func_is_x_only_point(`valueHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
@@ -1076,6 +1078,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_melt_request(`callback`: RustBuffer.ByValue,`k1`: RustBuffer.ByValue,`pr`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_melt_routing_budget(`valueMsat`: Long,`fee`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
     fun uniffi_lnurlcash_core_fn_func_merge_request(`callback`: RustBuffer.ByValue,`k1s`: RustBuffer.ByValue,`newSecret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_merge_request_with_hash(`callback`: RustBuffer.ByValue,`k1s`: RustBuffer.ByValue,`h`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1083,6 +1087,8 @@ internal interface UniffiLib : Library {
     fun uniffi_lnurlcash_core_fn_func_mint_address_request(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_mint_address_url(`payUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_mint_credit(`grossMsat`: Long,`fee`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_mint_invoice_request(`payCallback`: RustBuffer.ByValue,`amountMsat`: Long,`mintSecret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1100,17 +1106,21 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_note_signature(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    fun uniffi_lnurlcash_core_fn_func_note_signature_message_for_hash(`id`: RustBuffer.ByValue,`domain`: RustBuffer.ByValue,`amountMsat`: Long,uniffi_out_err: UniffiRustCallStatus,
+    fun uniffi_lnurlcash_core_fn_func_note_signature_message_for_hash(`id`: RustBuffer.ByValue,`domain`: RustBuffer.ByValue,`amountMsat`: Long,`t`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_output_key_of(`scriptHex`: RustBuffer.ByValue,`controlBlockHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_parse_fees(`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_parse_internal_transfer(`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     fun uniffi_lnurlcash_core_fn_func_parse_invoice(`body`: RustBuffer.ByValue,`requestedMsat`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_parse_melt_verify(`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_parse_mint_address(`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    fun uniffi_lnurlcash_core_fn_func_parse_mint_fee(`metadata`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    fun uniffi_lnurlcash_core_fn_func_parse_mint_invoice(`body`: RustBuffer.ByValue,`requestedMsat`: Long,`fee`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_parse_mutation(`body`: RustBuffer.ByValue,`newSecrets`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`outputs`: RustBuffer.ByValue,`policy`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1150,6 +1160,12 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_split_request_with_hash(`callback`: RustBuffer.ByValue,`k1s`: RustBuffer.ByValue,`amountMsat`: Long,`h`: RustBuffer.ByValue,`h2`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_swap_remainder(`valueInMsat`: Long,`amountsMsat`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_swap_request(`callback`: RustBuffer.ByValue,`k1s`: RustBuffer.ByValue,`newSecrets`: RustBuffer.ByValue,`amountsMsat`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    fun uniffi_lnurlcash_core_fn_func_swap_request_with_outputs(`callback`: RustBuffer.ByValue,`k1s`: RustBuffer.ByValue,`outputs`: RustBuffer.ByValue,`amountsMsat`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_tapbranch_hash(`aHex`: RustBuffer.ByValue,`bHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_tapleaf_hash(`scriptHex`: RustBuffer.ByValue,`leafVersion`: Byte,uniffi_out_err: UniffiRustCallStatus,
@@ -1163,7 +1179,7 @@ internal interface UniffiLib : Library {
     fun uniffi_lnurlcash_core_fn_func_verify_note_signature(`k1`: RustBuffer.ByValue,`domain`: RustBuffer.ByValue,`amountMsat`: Long,`signature`: RustBuffer.ByValue,`mintPubkeyHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     fun uniffi_lnurlcash_core_fn_func_verify_note_signature_hash(`id`: RustBuffer.ByValue,`domain`: RustBuffer.ByValue,`amountMsat`: Long,`signature`: RustBuffer.ByValue,`mintPubkeyHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): Byte
+    ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_verify_request(`verifyUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     fun uniffi_lnurlcash_core_fn_func_with_new_k1(`url`: RustBuffer.ByValue,`k1`: RustBuffer.ByValue,`amountMsat`: Long,`signature`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1282,6 +1298,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun ffi_lnurlcash_core_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    fun uniffi_lnurlcash_core_checksum_func_address_proof_digest(
+    ): Short
     fun uniffi_lnurlcash_core_checksum_func_ambiguous_outcome(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_apply_mint_fee(
@@ -1310,15 +1328,11 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_check_time_claim(
     ): Short
-    fun uniffi_lnurlcash_core_checksum_func_decode_any_cs1(
-    ): Short
     fun uniffi_lnurlcash_core_checksum_func_decode_bolt11_amount_msat(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_decode_ck1(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_decode_cp1(
-    ): Short
-    fun uniffi_lnurlcash_core_checksum_func_decode_cs1(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_decode_cs1_with_amount(
     ): Short
@@ -1358,8 +1372,6 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_encode_cp1(
     ): Short
-    fun uniffi_lnurlcash_core_checksum_func_encode_cs1(
-    ): Short
     fun uniffi_lnurlcash_core_checksum_func_encode_cs1_with_amount(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_encode_cw1(
@@ -1378,15 +1390,11 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_allowed_service_url(
     ): Short
-    fun uniffi_lnurlcash_core_checksum_func_is_any_cs1(
-    ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_bolt11_invoice(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_ck1(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_cp1(
-    ): Short
-    fun uniffi_lnurlcash_core_checksum_func_is_cs1(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_cs1_with_amount(
     ): Short
@@ -1395,6 +1403,8 @@ internal interface UniffiLib : Library {
     fun uniffi_lnurlcash_core_checksum_func_is_cx1(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_preimage(
+    ): Short
+    fun uniffi_lnurlcash_core_checksum_func_is_valid_username(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_is_x_only_point(
     ): Short
@@ -1410,6 +1420,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_melt_request(
     ): Short
+    fun uniffi_lnurlcash_core_checksum_func_melt_routing_budget(
+    ): Short
     fun uniffi_lnurlcash_core_checksum_func_merge_request(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_merge_request_with_hash(
@@ -1417,6 +1429,8 @@ internal interface UniffiLib : Library {
     fun uniffi_lnurlcash_core_checksum_func_mint_address_request(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_mint_address_url(
+    ): Short
+    fun uniffi_lnurlcash_core_checksum_func_mint_credit(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_mint_invoice_request(
     ): Short
@@ -1438,13 +1452,17 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_output_key_of(
     ): Short
+    fun uniffi_lnurlcash_core_checksum_func_parse_fees(
+    ): Short
     fun uniffi_lnurlcash_core_checksum_func_parse_internal_transfer(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_parse_invoice(
     ): Short
+    fun uniffi_lnurlcash_core_checksum_func_parse_melt_verify(
+    ): Short
     fun uniffi_lnurlcash_core_checksum_func_parse_mint_address(
     ): Short
-    fun uniffi_lnurlcash_core_checksum_func_parse_mint_fee(
+    fun uniffi_lnurlcash_core_checksum_func_parse_mint_invoice(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_parse_mutation(
     ): Short
@@ -1484,6 +1502,12 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_split_request_with_hash(
     ): Short
+    fun uniffi_lnurlcash_core_checksum_func_swap_remainder(
+    ): Short
+    fun uniffi_lnurlcash_core_checksum_func_swap_request(
+    ): Short
+    fun uniffi_lnurlcash_core_checksum_func_swap_request_with_outputs(
+    ): Short
     fun uniffi_lnurlcash_core_checksum_func_tapbranch_hash(
     ): Short
     fun uniffi_lnurlcash_core_checksum_func_tapleaf_hash(
@@ -1521,6 +1545,9 @@ private fun uniffiCheckContractApiVersion(lib: UniffiLib) {
 
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: UniffiLib) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_address_proof_digest() != 18447.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lnurlcash_core_checksum_func_ambiguous_outcome() != 55892.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1548,10 +1575,10 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_check_leaf() != 34426.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_check_note() != 30899.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_check_note() != 54261.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_check_note_certificate() != 26959.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_check_note_certificate() != 14668.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_check_note_url() != 46182.toShort()) {
@@ -1563,9 +1590,6 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_check_time_claim() != 40769.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_decode_any_cs1() != 46599.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if (lib.uniffi_lnurlcash_core_checksum_func_decode_bolt11_amount_msat() != 62228.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1573,9 +1597,6 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_decode_cp1() != 28366.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_lnurlcash_core_checksum_func_decode_cs1() != 19933.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_decode_cs1_with_amount() != 35660.toShort()) {
@@ -1635,10 +1656,7 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_encode_cp1() != 42552.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_encode_cs1() != 21310.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_lnurlcash_core_checksum_func_encode_cs1_with_amount() != 45142.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_encode_cs1_with_amount() != 33099.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_encode_cw1() != 18587.toShort()) {
@@ -1653,19 +1671,16 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_gross_up_for_mint_fee() != 10886.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_hash_k1() != 38574.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_hash_k1() != 58774.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_internal_transfer_request() != 46732.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_internal_transfer_request() != 61405.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_invoice_request() != 4241.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_is_allowed_service_url() != 28400.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_lnurlcash_core_checksum_func_is_any_cs1() != 12191.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_is_bolt11_invoice() != 48469.toShort()) {
@@ -1675,9 +1690,6 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_is_cp1() != 18441.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_lnurlcash_core_checksum_func_is_cs1() != 35630.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_is_cs1_with_amount() != 32683.toShort()) {
@@ -1690,6 +1702,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_is_preimage() != 13746.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lnurlcash_core_checksum_func_is_valid_username() != 54885.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_is_x_only_point() != 7410.toShort()) {
@@ -1713,6 +1728,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_melt_request() != 43674.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_lnurlcash_core_checksum_func_melt_routing_budget() != 10841.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lnurlcash_core_checksum_func_merge_request() != 38919.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1723,6 +1741,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_mint_address_url() != 35396.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lnurlcash_core_checksum_func_mint_credit() != 23167.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_mint_invoice_request() != 17194.toShort()) {
@@ -1749,25 +1770,31 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_note_signature() != 55507.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_note_signature_message_for_hash() != 19612.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_note_signature_message_for_hash() != 33639.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_output_key_of() != 52377.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_lnurlcash_core_checksum_func_parse_fees() != 27834.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_lnurlcash_core_checksum_func_parse_internal_transfer() != 31168.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_parse_invoice() != 11037.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_parse_invoice() != 29803.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lnurlcash_core_checksum_func_parse_melt_verify() != 2523.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_parse_mint_address() != 23692.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_parse_mint_fee() != 51423.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_parse_mint_invoice() != 26087.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_parse_mutation() != 29181.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_parse_mutation() != 19871.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_parse_note_info() != 39791.toShort()) {
@@ -1800,7 +1827,7 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_rotate_request() != 54568.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_rotate_request_with_hash() != 3283.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_rotate_request_with_hash() != 13633.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_same_invoice() != 56118.toShort()) {
@@ -1809,7 +1836,7 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_script_path_sighash() != 57660.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_sign_address_proof() != 59531.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_sign_address_proof() != 39011.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_sign_note_ownership() != 57162.toShort()) {
@@ -1821,7 +1848,16 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_split_request() != 61468.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_split_request_with_hash() != 39398.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_split_request_with_hash() != 2618.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lnurlcash_core_checksum_func_swap_remainder() != 63408.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lnurlcash_core_checksum_func_swap_request() != 33061.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_lnurlcash_core_checksum_func_swap_request_with_outputs() != 17664.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_tapbranch_hash() != 4020.toShort()) {
@@ -1839,10 +1875,10 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_lnurlcash_core_checksum_func_verify_address_proof() != 12496.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_verify_note_signature() != 65517.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_verify_note_signature() != 44463.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_lnurlcash_core_checksum_func_verify_note_signature_hash() != 19819.toShort()) {
+    if (lib.uniffi_lnurlcash_core_checksum_func_verify_note_signature_hash() != 9978.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_lnurlcash_core_checksum_func_verify_request() != 16338.toShort()) {
@@ -2092,11 +2128,12 @@ public object FfiConverterTypeFfiBearerNote: FfiConverterRustBuffer<FfiBearerNot
 
 
 /**
- * An amount-bearing mint certificate, with its signature bytes as hex.
+ * A mint certificate: its amount, its signature bytes as hex, and `t`.
  */
 data class FfiCs1 (
     var `amountMsat`: kotlin.ULong,
-    var `signature`: kotlin.String
+    var `signature`: kotlin.String,
+    var `t`: kotlin.UInt
 ) {
 
     companion object
@@ -2110,17 +2147,20 @@ public object FfiConverterTypeFfiCs1: FfiConverterRustBuffer<FfiCs1> {
         return FfiCs1(
             FfiConverterULong.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiCs1) = (
             FfiConverterULong.allocationSize(value.`amountMsat`) +
-            FfiConverterString.allocationSize(value.`signature`)
+            FfiConverterString.allocationSize(value.`signature`) +
+            FfiConverterUInt.allocationSize(value.`t`)
     )
 
     override fun write(value: FfiCs1, buf: ByteBuffer) {
             FfiConverterULong.write(value.`amountMsat`, buf)
             FfiConverterString.write(value.`signature`, buf)
+            FfiConverterUInt.write(value.`t`, buf)
     }
 }
 
@@ -2217,7 +2257,12 @@ public object FfiConverterTypeFfiCx1: FfiConverterRustBuffer<FfiCx1> {
 data class FfiInvoice (
     var `pr`: kotlin.String,
     var `verify`: kotlin.String?,
-    var `disposable`: kotlin.Boolean
+    var `disposable`: kotlin.Boolean,
+    /**
+     * `lnurlcash.credit`: what a mint invoice's note will be worth. Always
+     * present from [`parse_mint_invoice`]; show it before paying.
+     */
+    var `creditMsat`: kotlin.ULong?
 ) {
 
     companion object
@@ -2232,19 +2277,22 @@ public object FfiConverterTypeFfiInvoice: FfiConverterRustBuffer<FfiInvoice> {
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalULong.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiInvoice) = (
             FfiConverterString.allocationSize(value.`pr`) +
             FfiConverterOptionalString.allocationSize(value.`verify`) +
-            FfiConverterBoolean.allocationSize(value.`disposable`)
+            FfiConverterBoolean.allocationSize(value.`disposable`) +
+            FfiConverterOptionalULong.allocationSize(value.`creditMsat`)
     )
 
     override fun write(value: FfiInvoice, buf: ByteBuffer) {
             FfiConverterString.write(value.`pr`, buf)
             FfiConverterOptionalString.write(value.`verify`, buf)
             FfiConverterBoolean.write(value.`disposable`, buf)
+            FfiConverterOptionalULong.write(value.`creditMsat`, buf)
     }
 }
 
@@ -2330,14 +2378,12 @@ public object FfiConverterTypeFfiMintAddress: FfiConverterRustBuffer<FfiMintAddr
 
 
 
+/**
+ * `lnurlcash.fees`: `base_msat` and `ppm`.
+ */
 data class FfiMintFee (
     var `baseFeeMsat`: kotlin.ULong,
-    var `feePpm`: kotlin.ULong,
-    /**
-     * LUD-26's fee per Lightning Address registration. Null when not
-     * advertised: refuse to pay a registration invoice then.
-     */
-    var `addressFeeMsat`: kotlin.ULong?
+    var `feePpm`: kotlin.ULong
 ) {
 
     companion object
@@ -2351,20 +2397,17 @@ public object FfiConverterTypeFfiMintFee: FfiConverterRustBuffer<FfiMintFee> {
         return FfiMintFee(
             FfiConverterULong.read(buf),
             FfiConverterULong.read(buf),
-            FfiConverterOptionalULong.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiMintFee) = (
             FfiConverterULong.allocationSize(value.`baseFeeMsat`) +
-            FfiConverterULong.allocationSize(value.`feePpm`) +
-            FfiConverterOptionalULong.allocationSize(value.`addressFeeMsat`)
+            FfiConverterULong.allocationSize(value.`feePpm`)
     )
 
     override fun write(value: FfiMintFee, buf: ByteBuffer) {
             FfiConverterULong.write(value.`baseFeeMsat`, buf)
             FfiConverterULong.write(value.`feePpm`, buf)
-            FfiConverterOptionalULong.write(value.`addressFeeMsat`, buf)
     }
 }
 
@@ -2372,12 +2415,17 @@ public object FfiConverterTypeFfiMintFee: FfiConverterRustBuffer<FfiMintFee> {
 
 data class FfiMutation (
     /**
-     * The `cs1` for the first output. Always present for a `cp1` output; for
-     * a bearer output named by its hash, null from a mint with no signer.
+     * `c`: one `cs1` per output, the i-th for the i-th `p`; empty for a
+     * melt. A null entry only from a mint with no signer, under a policy
+     * that does not require signatures.
+     */
+    var `certificates`: List<kotlin.String?>,
+    /**
+     * The first output's certificate.
      */
     var `signature`: kotlin.String?,
     /**
-     * The same for a split's change.
+     * A two-way split's change: the last output's, when there are several.
      */
     var `changeSignature`: kotlin.String?,
     var `pr`: kotlin.String?,
@@ -2393,6 +2441,7 @@ data class FfiMutation (
 public object FfiConverterTypeFfiMutation: FfiConverterRustBuffer<FfiMutation> {
     override fun read(buf: ByteBuffer): FfiMutation {
         return FfiMutation(
+            FfiConverterSequenceOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -2401,6 +2450,7 @@ public object FfiConverterTypeFfiMutation: FfiConverterRustBuffer<FfiMutation> {
     }
 
     override fun allocationSize(value: FfiMutation) = (
+            FfiConverterSequenceOptionalString.allocationSize(value.`certificates`) +
             FfiConverterOptionalString.allocationSize(value.`signature`) +
             FfiConverterOptionalString.allocationSize(value.`changeSignature`) +
             FfiConverterOptionalString.allocationSize(value.`pr`) +
@@ -2408,6 +2458,7 @@ public object FfiConverterTypeFfiMutation: FfiConverterRustBuffer<FfiMutation> {
     )
 
     override fun write(value: FfiMutation, buf: ByteBuffer) {
+            FfiConverterSequenceOptionalString.write(value.`certificates`, buf)
             FfiConverterOptionalString.write(value.`signature`, buf)
             FfiConverterOptionalString.write(value.`changeSignature`, buf)
             FfiConverterOptionalString.write(value.`pr`, buf)
@@ -2426,7 +2477,10 @@ data class FfiNoteCheck (
      */
     var `outputKey`: kotlin.String,
     var `spend`: FfiSpendVerdict,
-    var `certificate`: FfiCertifiedOver,
+    /**
+     * When the certificate was signed, Unix seconds: weigh its age.
+     */
+    var `signedAt`: kotlin.UInt,
     /**
      * Certified, and opened by the spend under a scheme mints accept.
      */
@@ -2444,7 +2498,7 @@ public object FfiConverterTypeFfiNoteCheck: FfiConverterRustBuffer<FfiNoteCheck>
         return FfiNoteCheck(
             FfiConverterString.read(buf),
             FfiConverterTypeFfiSpendVerdict.read(buf),
-            FfiConverterTypeFfiCertifiedOver.read(buf),
+            FfiConverterUInt.read(buf),
             FfiConverterBoolean.read(buf),
         )
     }
@@ -2452,14 +2506,14 @@ public object FfiConverterTypeFfiNoteCheck: FfiConverterRustBuffer<FfiNoteCheck>
     override fun allocationSize(value: FfiNoteCheck) = (
             FfiConverterString.allocationSize(value.`outputKey`) +
             FfiConverterTypeFfiSpendVerdict.allocationSize(value.`spend`) +
-            FfiConverterTypeFfiCertifiedOver.allocationSize(value.`certificate`) +
+            FfiConverterUInt.allocationSize(value.`signedAt`) +
             FfiConverterBoolean.allocationSize(value.`verified`)
     )
 
     override fun write(value: FfiNoteCheck, buf: ByteBuffer) {
             FfiConverterString.write(value.`outputKey`, buf)
             FfiConverterTypeFfiSpendVerdict.write(value.`spend`, buf)
-            FfiConverterTypeFfiCertifiedOver.write(value.`certificate`, buf)
+            FfiConverterUInt.write(value.`signedAt`, buf)
             FfiConverterBoolean.write(value.`verified`, buf)
     }
 }
@@ -2475,10 +2529,22 @@ data class FfiNoteInfoByHash (
     var `maxWithdrawable`: kotlin.ULong,
     var `minWithdrawable`: kotlin.ULong,
     var `defaultDescription`: kotlin.String?,
+    /**
+     * `lnurlcash.mintPubkey`.
+     */
     var `mintPubkey`: kotlin.String?,
     /**
-     * `c`, as sent and unverified. Check it with
-     * [`check_note_certificate`] against what was looked up.
+     * `lnurlcash.fees`, the same as the mint payRequest's.
+     */
+    var `fees`: FfiMintFee,
+    /**
+     * LUD-19 `payLink` to the mint payRequest.
+     */
+    var `payLink`: kotlin.String,
+    /**
+     * `lnurlcash.c`, as sent and unverified. Check it with
+     * [`check_note_certificate`] against what was looked up. Absent for a
+     * note worth 0.
      */
     var `signature`: kotlin.String?
 ) {
@@ -2497,6 +2563,8 @@ public object FfiConverterTypeFfiNoteInfoByHash: FfiConverterRustBuffer<FfiNoteI
             FfiConverterULong.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterTypeFfiMintFee.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
         )
     }
@@ -2507,6 +2575,8 @@ public object FfiConverterTypeFfiNoteInfoByHash: FfiConverterRustBuffer<FfiNoteI
             FfiConverterULong.allocationSize(value.`minWithdrawable`) +
             FfiConverterOptionalString.allocationSize(value.`defaultDescription`) +
             FfiConverterOptionalString.allocationSize(value.`mintPubkey`) +
+            FfiConverterTypeFfiMintFee.allocationSize(value.`fees`) +
+            FfiConverterString.allocationSize(value.`payLink`) +
             FfiConverterOptionalString.allocationSize(value.`signature`)
     )
 
@@ -2516,6 +2586,8 @@ public object FfiConverterTypeFfiNoteInfoByHash: FfiConverterRustBuffer<FfiNoteI
             FfiConverterULong.write(value.`minWithdrawable`, buf)
             FfiConverterOptionalString.write(value.`defaultDescription`, buf)
             FfiConverterOptionalString.write(value.`mintPubkey`, buf)
+            FfiConverterTypeFfiMintFee.write(value.`fees`, buf)
+            FfiConverterString.write(value.`payLink`, buf)
             FfiConverterOptionalString.write(value.`signature`, buf)
     }
 }
@@ -2612,12 +2684,21 @@ data class FfiPayRequest (
     var `minSendable`: kotlin.ULong,
     var `maxSendable`: kotlin.ULong,
     var `metadata`: kotlin.String,
+    /**
+     * `lnurlcash.withdrawLink`.
+     */
     var `withdrawLink`: kotlin.String?,
+    /**
+     * `lnurlcash.mintPubkey`.
+     */
     var `mintPubkey`: kotlin.String?,
+    /**
+     * `lnurlcash.fees`: always present on a mint payRequest.
+     */
     var `mintFee`: FfiMintFee?,
     /**
-     * LUD-12's field, and LUD-25's minting capability: a mint must allow the
-     * 64 characters the output commitment needs.
+     * LUD-12's field: with `lnurlcash`, at least 64 makes a mint payRequest
+     * and none a LUD-26 Lightning Address.
      */
     var `commentAllowed`: kotlin.ULong?,
     /**
@@ -2625,7 +2706,15 @@ data class FfiPayRequest (
      */
     var `mintToHash`: kotlin.Boolean,
     /**
-     * Whether this SERVICE can mint a current-draft note at all.
+     * A mint payRequest: paying it with `comment = cp1<Q>` mints a note.
+     */
+    var `isMint`: kotlin.Boolean,
+    /**
+     * A LUD-26 Lightning Address: never attach a `cp1` or `h` to it.
+     */
+    var `isLightningAddress`: kotlin.Boolean,
+    /**
+     * The old name of `is_mint`.
      */
     var `namesMintOutput`: kotlin.Boolean
 ) {
@@ -2649,6 +2738,8 @@ public object FfiConverterTypeFfiPayRequest: FfiConverterRustBuffer<FfiPayReques
             FfiConverterOptionalULong.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -2662,6 +2753,8 @@ public object FfiConverterTypeFfiPayRequest: FfiConverterRustBuffer<FfiPayReques
             FfiConverterOptionalTypeFfiMintFee.allocationSize(value.`mintFee`) +
             FfiConverterOptionalULong.allocationSize(value.`commentAllowed`) +
             FfiConverterBoolean.allocationSize(value.`mintToHash`) +
+            FfiConverterBoolean.allocationSize(value.`isMint`) +
+            FfiConverterBoolean.allocationSize(value.`isLightningAddress`) +
             FfiConverterBoolean.allocationSize(value.`namesMintOutput`)
     )
 
@@ -2675,6 +2768,8 @@ public object FfiConverterTypeFfiPayRequest: FfiConverterRustBuffer<FfiPayReques
             FfiConverterOptionalTypeFfiMintFee.write(value.`mintFee`, buf)
             FfiConverterOptionalULong.write(value.`commentAllowed`, buf)
             FfiConverterBoolean.write(value.`mintToHash`, buf)
+            FfiConverterBoolean.write(value.`isMint`, buf)
+            FfiConverterBoolean.write(value.`isLightningAddress`, buf)
             FfiConverterBoolean.write(value.`namesMintOutput`, buf)
     }
 }
@@ -2688,11 +2783,12 @@ public object FfiConverterTypeFfiPayRequest: FfiConverterRustBuffer<FfiPayReques
  */
 data class FfiPolicy (
     /**
-     * Demand a certificate for a bearer output named by its hash too. Off by
-     * default to admit a mint running without a signer. A `cp1` output is
-     * owed its `cs1` certificate whatever this says.
+     * Demand a certificate for a bearer output named by its hash too. On by
+     * default, as LUD-25 requires; off admits a mint running without a
+     * signer. A `cp1` output is owed its `cs1` certificate whatever this
+     * says.
      */
-    var `requireSignatures`: kotlin.Boolean = false,
+    var `requireSignatures`: kotlin.Boolean = true,
     /**
      * Refuse a withdrawRequest that publishes no valid `mintPubkey`. On by
      * default; off only for a service that publishes none.
@@ -2728,10 +2824,15 @@ public object FfiConverterTypeFfiPolicy: FfiConverterRustBuffer<FfiPolicy> {
 
 
 /**
- * One GET, and the secrets whose loss would destroy money.
+ * One request, and the secrets whose loss would destroy money.
  */
 data class FfiRequest (
+    var `method`: FfiMethod,
     var `url`: kotlin.String,
+    /**
+     * The form body of a POST, null for a GET.
+     */
+    var `body`: kotlin.String?,
     /**
      * Fresh preimages this request disclosed the hashes of. Persist these
      * BEFORE performing the GET: if the answer is lost, they may be the only
@@ -2739,12 +2840,9 @@ data class FfiRequest (
      */
     var `newSecrets`: List<kotlin.String>,
     /**
-     * The outputs a rotate, split or merge named, exactly as sent:
-     * `[output]` for a rotate or merge, `[output, change]` for a split, and
-     * empty for every other request. Hand them to [`parse_mutation`] with
-     * the response: a `cp1` output is owed a certificate whatever the
-     * policy, and this is how the parser knows which it asked for. Not
-     * secret.
+     * The `p` a swap named, in order, exactly as sent, and empty for every
+     * other request. Hand them to [`parse_mutation`] with the response: each
+     * is owed a certificate, in the same order. Not secret.
      */
     var `outputs`: List<kotlin.String>
 ) {
@@ -2758,20 +2856,26 @@ data class FfiRequest (
 public object FfiConverterTypeFfiRequest: FfiConverterRustBuffer<FfiRequest> {
     override fun read(buf: ByteBuffer): FfiRequest {
         return FfiRequest(
+            FfiConverterTypeFfiMethod.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterSequenceString.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiRequest) = (
+            FfiConverterTypeFfiMethod.allocationSize(value.`method`) +
             FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterOptionalString.allocationSize(value.`body`) +
             FfiConverterSequenceString.allocationSize(value.`newSecrets`) +
             FfiConverterSequenceString.allocationSize(value.`outputs`)
     )
 
     override fun write(value: FfiRequest, buf: ByteBuffer) {
+            FfiConverterTypeFfiMethod.write(value.`method`, buf)
             FfiConverterString.write(value.`url`, buf)
+            FfiConverterOptionalString.write(value.`body`, buf)
             FfiConverterSequenceString.write(value.`newSecrets`, buf)
             FfiConverterSequenceString.write(value.`outputs`, buf)
     }
@@ -2900,10 +3004,22 @@ data class FfiWithdrawInfo (
     var `maxWithdrawable`: kotlin.ULong,
     var `minWithdrawable`: kotlin.ULong,
     var `defaultDescription`: kotlin.String?,
+    /**
+     * `lnurlcash.mintPubkey`.
+     */
     var `mintPubkey`: kotlin.String?,
     /**
-     * `c`: the service's `cs1` for the queried note, as sent and
-     * unverified. Check it with [`check_note`].
+     * `lnurlcash.fees`, the same as the mint payRequest's.
+     */
+    var `fees`: FfiMintFee,
+    /**
+     * LUD-19 `payLink` to the mint payRequest.
+     */
+    var `payLink`: kotlin.String,
+    /**
+     * `lnurlcash.c`: the service's `cs1` for the queried note, as sent and
+     * unverified. Check it with [`check_note`]. Absent for a note worth 0,
+     * which is burned or pending.
      */
     var `signature`: kotlin.String?
 ) {
@@ -2923,6 +3039,8 @@ public object FfiConverterTypeFfiWithdrawInfo: FfiConverterRustBuffer<FfiWithdra
             FfiConverterULong.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterTypeFfiMintFee.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
         )
     }
@@ -2934,6 +3052,8 @@ public object FfiConverterTypeFfiWithdrawInfo: FfiConverterRustBuffer<FfiWithdra
             FfiConverterULong.allocationSize(value.`minWithdrawable`) +
             FfiConverterOptionalString.allocationSize(value.`defaultDescription`) +
             FfiConverterOptionalString.allocationSize(value.`mintPubkey`) +
+            FfiConverterTypeFfiMintFee.allocationSize(value.`fees`) +
+            FfiConverterString.allocationSize(value.`payLink`) +
             FfiConverterOptionalString.allocationSize(value.`signature`)
     )
 
@@ -2944,6 +3064,8 @@ public object FfiConverterTypeFfiWithdrawInfo: FfiConverterRustBuffer<FfiWithdra
             FfiConverterULong.write(value.`minWithdrawable`, buf)
             FfiConverterOptionalString.write(value.`defaultDescription`, buf)
             FfiConverterOptionalString.write(value.`mintPubkey`, buf)
+            FfiConverterTypeFfiMintFee.write(value.`fees`, buf)
+            FfiConverterString.write(value.`payLink`, buf)
             FfiConverterOptionalString.write(value.`signature`, buf)
     }
 }
@@ -2951,23 +3073,112 @@ public object FfiConverterTypeFfiWithdrawInfo: FfiConverterRustBuffer<FfiWithdra
 
 
 /**
- * Which message a certificate verified over.
+ * Where a melt stands, from its `verify`.
+ */
+sealed class FfiMeltState {
+
+    /**
+     * In flight: the note is pending. Poll again.
+     */
+    object InFlight : FfiMeltState()
+
+
+    /**
+     * Settled, the note burned; the preimage is the receipt.
+     */
+    data class Settled(
+        val `preimage`: kotlin.String?) : FfiMeltState() {
+        companion object
+    }
+
+    /**
+     * Failed, and the note is outstanding again: the `verify` answered an
+     * error. Confirm by looking the note up.
+     */
+    object Failed : FfiMeltState()
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiMeltState : FfiConverterRustBuffer<FfiMeltState>{
+    override fun read(buf: ByteBuffer): FfiMeltState {
+        return when(buf.getInt()) {
+            1 -> FfiMeltState.InFlight
+            2 -> FfiMeltState.Settled(
+                FfiConverterOptionalString.read(buf),
+                )
+            3 -> FfiMeltState.Failed
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiMeltState) = when(value) {
+        is FfiMeltState.InFlight -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiMeltState.Settled -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterOptionalString.allocationSize(value.`preimage`)
+            )
+        }
+        is FfiMeltState.Failed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: FfiMeltState, buf: ByteBuffer) {
+        when(value) {
+            is FfiMeltState.InFlight -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FfiMeltState.Settled -> {
+                buf.putInt(2)
+                FfiConverterOptionalString.write(value.`preimage`, buf)
+                Unit
+            }
+            is FfiMeltState.Failed -> {
+                buf.putInt(3)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
+ * How an [`FfiRequest`] goes on the wire.
  */
 
-enum class FfiCertifiedOver {
+enum class FfiMethod {
 
     /**
-     * `hex(Q)` at the note's domain, LUD-25's certificate for any note.
+     * GET `url`.
      */
-    OUTPUT_KEY,
+    GET,
     /**
-     * `hex(Q)` without a domain, as a mint signed before luds 92abbb3.
+     * POST `body` to `url` as `application/x-www-form-urlencoded`: a swap,
+     * or a LUD-26 internal transfer. The body carries spends: follow no
+     * redirect to another host, and keep it out of logs.
      */
-    LEGACY_OUTPUT_KEY,
-    /**
-     * A bearer note's hash, as a mint signed before notes were keyed by `Q`.
-     */
-    LEGACY_HASH;
+    POST;
     companion object
 }
 
@@ -2975,16 +3186,16 @@ enum class FfiCertifiedOver {
 /**
  * @suppress
  */
-public object FfiConverterTypeFfiCertifiedOver: FfiConverterRustBuffer<FfiCertifiedOver> {
+public object FfiConverterTypeFfiMethod: FfiConverterRustBuffer<FfiMethod> {
     override fun read(buf: ByteBuffer) = try {
-        FfiCertifiedOver.values()[buf.getInt() - 1]
+        FfiMethod.values()[buf.getInt() - 1]
     } catch (e: IndexOutOfBoundsException) {
         throw RuntimeException("invalid enum value, something is very wrong!!", e)
     }
 
-    override fun allocationSize(value: FfiCertifiedOver) = 4UL
+    override fun allocationSize(value: FfiMethod) = 4UL
 
-    override fun write(value: FfiCertifiedOver, buf: ByteBuffer) {
+    override fun write(value: FfiMethod, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -3299,6 +3510,15 @@ sealed class LnurlcashException: kotlin.Exception() {
     }
 
     /**
+     * The note is worth 0: burned, or a melt is in flight on it.
+     */
+    class NoteEmpty(
+        ) : LnurlcashException() {
+        override val message
+            get() = ""
+    }
+
+    /**
      * Authoritative: the note is already burned.
      */
     class NoteSpent(
@@ -3380,19 +3600,20 @@ public object FfiConverterTypeLnurlcashError : FfiConverterRustBuffer<LnurlcashE
                 FfiConverterString.read(buf),
                 )
             4 -> LnurlcashException.NotePending()
-            5 -> LnurlcashException.NoteSpent(
+            5 -> LnurlcashException.NoteEmpty()
+            6 -> LnurlcashException.NoteSpent(
                 FfiConverterString.read(buf),
                 FfiConverterSequenceString.read(buf),
                 )
-            6 -> LnurlcashException.NoteUnknown(
+            7 -> LnurlcashException.NoteUnknown(
                 FfiConverterString.read(buf),
                 FfiConverterSequenceString.read(buf),
                 )
-            7 -> LnurlcashException.Ambiguous(
+            8 -> LnurlcashException.Ambiguous(
                 FfiConverterString.read(buf),
                 FfiConverterSequenceString.read(buf),
                 )
-            8 -> LnurlcashException.Unverifiable(
+            9 -> LnurlcashException.Unverifiable(
                 FfiConverterString.read(buf),
                 FfiConverterSequenceString.read(buf),
                 )
@@ -3418,6 +3639,10 @@ public object FfiConverterTypeLnurlcashError : FfiConverterRustBuffer<LnurlcashE
                 + FfiConverterString.allocationSize(value.`reason`)
             )
             is LnurlcashException.NotePending -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is LnurlcashException.NoteEmpty -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
@@ -3469,26 +3694,30 @@ public object FfiConverterTypeLnurlcashError : FfiConverterRustBuffer<LnurlcashE
                 buf.putInt(4)
                 Unit
             }
-            is LnurlcashException.NoteSpent -> {
+            is LnurlcashException.NoteEmpty -> {
                 buf.putInt(5)
-                FfiConverterString.write(value.`reason`, buf)
-                FfiConverterSequenceString.write(value.`newSecrets`, buf)
                 Unit
             }
-            is LnurlcashException.NoteUnknown -> {
+            is LnurlcashException.NoteSpent -> {
                 buf.putInt(6)
                 FfiConverterString.write(value.`reason`, buf)
                 FfiConverterSequenceString.write(value.`newSecrets`, buf)
                 Unit
             }
-            is LnurlcashException.Ambiguous -> {
+            is LnurlcashException.NoteUnknown -> {
                 buf.putInt(7)
+                FfiConverterString.write(value.`reason`, buf)
+                FfiConverterSequenceString.write(value.`newSecrets`, buf)
+                Unit
+            }
+            is LnurlcashException.Ambiguous -> {
+                buf.putInt(8)
                 FfiConverterString.write(value.`detail`, buf)
                 FfiConverterSequenceString.write(value.`newSecrets`, buf)
                 Unit
             }
             is LnurlcashException.Unverifiable -> {
-                buf.putInt(8)
+                buf.putInt(9)
                 FfiConverterString.write(value.`detail`, buf)
                 FfiConverterSequenceString.write(value.`newSecrets`, buf)
                 Unit
@@ -3824,38 +4053,6 @@ public object FfiConverterOptionalTypeFfiSpendCheck: FfiConverterRustBuffer<FfiS
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypeFfiCertifiedOver: FfiConverterRustBuffer<FfiCertifiedOver?> {
-    override fun read(buf: ByteBuffer): FfiCertifiedOver? {
-        if (buf.get().toInt() == 0) {
-            return null
-        }
-        return FfiConverterTypeFfiCertifiedOver.read(buf)
-    }
-
-    override fun allocationSize(value: FfiCertifiedOver?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterTypeFfiCertifiedOver.allocationSize(value)
-        }
-    }
-
-    override fun write(value: FfiCertifiedOver?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterTypeFfiCertifiedOver.write(value, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
 public object FfiConverterOptionalSequenceString: FfiConverterRustBuffer<List<kotlin.String>?> {
     override fun read(buf: ByteBuffer): List<kotlin.String>? {
         if (buf.get().toInt() == 0) {
@@ -3916,6 +4113,34 @@ public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>
 /**
  * @suppress
  */
+public object FfiConverterSequenceULong: FfiConverterRustBuffer<List<kotlin.ULong>> {
+    override fun read(buf: ByteBuffer): List<kotlin.ULong> {
+        val len = buf.getInt()
+        return List<kotlin.ULong>(len) {
+            FfiConverterULong.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.ULong>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterULong.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.ULong>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterULong.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -3937,6 +4162,48 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         }
     }
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceOptionalString: FfiConverterRustBuffer<List<kotlin.String?>> {
+    override fun read(buf: ByteBuffer): List<kotlin.String?> {
+        val len = buf.getInt()
+        return List<kotlin.String?>(len) {
+            FfiConverterOptionalString.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.String?>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterOptionalString.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.String?>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterOptionalString.write(it, buf)
+        }
+    }
+}
+        /**
+         * The 32-byte digest an address proof signs, hex: BIP-340's
+         * `tagged_hash("LNURLcash/<action>", domain:username[:cx1])`.
+         */
+    @Throws(LnurlcashException::class) fun `addressProofDigest`(`action`: kotlin.String, `domain`: kotlin.String, `username`: kotlin.String, `cx1`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(LnurlcashException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_address_proof_digest(
+        FfiConverterString.lower(`action`),FfiConverterString.lower(`domain`),FfiConverterString.lower(`username`),FfiConverterOptionalString.lower(`cx1`),_status)
+}
+    )
+    }
+
+
         /**
          * Build the ambiguous error a caller should raise when the GET itself failed -
          * a timeout, a dropped connection - so the secrets travel with it exactly as
@@ -4052,7 +4319,7 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * The same check, reporting which certificate message verified and what the
+         * The same check, reporting when the certificate was signed and what the
          * spend did. Null when `k1` is no spend or the certificate does not verify.
          */ fun `checkNote`(`k1`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `signature`: kotlin.String, `mintPubkeyHex`: kotlin.String): FfiNoteCheck? {
             return FfiConverterOptionalTypeFfiNoteCheck.lift(
@@ -4066,10 +4333,10 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
         /**
          * A certificate for a note named without its spend, at `domain`: a `cp1`,
-         * or a bearer note's 64-hex hash. Falls back to the superseded messages,
-         * reported as legacy. Null if none verifies.
-         */ fun `checkNoteCertificate`(`reference`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `signature`: kotlin.String, `mintPubkeyHex`: kotlin.String): FfiCertifiedOver? {
-            return FfiConverterOptionalTypeFfiCertifiedOver.lift(
+         * or a bearer note's 64-hex hash. The time it was signed at, Unix seconds,
+         * or null if it does not verify.
+         */ fun `checkNoteCertificate`(`reference`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `signature`: kotlin.String, `mintPubkeyHex`: kotlin.String): kotlin.UInt? {
+            return FfiConverterOptionalUInt.lift(
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_check_note_certificate(
         FfiConverterString.lower(`reference`),FfiConverterString.lower(`domain`),FfiConverterULong.lower(`amountMsat`),FfiConverterString.lower(`signature`),FfiConverterString.lower(`mintPubkeyHex`),_status)
@@ -4117,15 +4384,6 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     )
     }
 
- fun `decodeAnyCs1`(`value`: kotlin.String): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_decode_any_cs1(
-        FfiConverterString.lower(`value`),_status)
-}
-    )
-    }
-
  fun `decodeBolt11AmountMsat`(`pr`: kotlin.String): kotlin.ULong? {
             return FfiConverterOptionalULong.lift(
     uniffiRustCall() { _status ->
@@ -4151,15 +4409,6 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
             return FfiConverterOptionalString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_decode_cp1(
-        FfiConverterString.lower(`value`),_status)
-}
-    )
-    }
-
- fun `decodeCs1`(`value`: kotlin.String): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_decode_cs1(
         FfiConverterString.lower(`value`),_status)
 }
     )
@@ -4416,27 +4665,14 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * A legacy fixed-HRP mint certificate. New code should use
-         * [`encode_cs1_with_amount`].
+         * A mint certificate over a 65-byte `r || s || recovery-id` signature
+         * made at Unix time `t`.
          */
-    @Throws(LnurlcashException::class) fun `encodeCs1`(`signatureHex`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    uniffiRustCallWithError(LnurlcashException) { _status ->
-    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_encode_cs1(
-        FfiConverterString.lower(`signatureHex`),_status)
-}
-    )
-    }
-
-
-        /**
-         * A current amount-bearing mint certificate.
-         */
-    @Throws(LnurlcashException::class) fun `encodeCs1WithAmount`(`amountMsat`: kotlin.ULong, `signatureHex`: kotlin.String): kotlin.String {
+    @Throws(LnurlcashException::class) fun `encodeCs1WithAmount`(`amountMsat`: kotlin.ULong, `signatureHex`: kotlin.String, `t`: kotlin.UInt): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(LnurlcashException) { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_encode_cs1_with_amount(
-        FfiConverterULong.lower(`amountMsat`),FfiConverterString.lower(`signatureHex`),_status)
+        FfiConverterULong.lower(`amountMsat`),FfiConverterString.lower(`signatureHex`),FfiConverterUInt.lower(`t`),_status)
 }
     )
     }
@@ -4486,7 +4722,7 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
         /**
          * A bearer note's hash `h = sha256(preimage)`: its `cp1` short form, what a
-         * mutation discloses as `p1`/`p2`. Not the note's id, which is `hex(Q)`
+         * swap discloses as a `p`. Not the note's id, which is `hex(Q)`
          * (see [`note_id_of`]).
          */
     @Throws(LnurlcashException::class) fun `hashK1`(`k1`: kotlin.String): kotlin.String {
@@ -4500,9 +4736,10 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * LUD-26's internal transfer: send a whole note to a Lightning Address at
-         * the note's own mint. `pay_request_body` is the address's payRequest JSON;
-         * refused unless its `withdrawLink` is on `note_domain`.
+         * LUD-26's internal transfer, a POST: send a whole note to a Lightning
+         * Address at the note's own mint. `pay_request_body` is the address's
+         * payRequest JSON; refused unless it is a Lightning Address, not the mint
+         * payRequest, whose `lnurlcash.withdrawLink` is on `note_domain`.
          */
     @Throws(LnurlcashException::class) fun `internalTransferRequest`(`payRequestBody`: kotlin.String, `noteDomain`: kotlin.String, `k1`: kotlin.String, `amountMsat`: kotlin.ULong): FfiRequest {
             return FfiConverterTypeFfiRequest.lift(
@@ -4535,15 +4772,6 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     )
     }
 
- fun `isAnyCs1`(`value`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_is_any_cs1(
-        FfiConverterString.lower(`value`),_status)
-}
-    )
-    }
-
  fun `isBolt11Invoice`(`value`: kotlin.String): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     uniffiRustCall() { _status ->
@@ -4566,15 +4794,6 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
             return FfiConverterBoolean.lift(
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_is_cp1(
-        FfiConverterString.lower(`value`),_status)
-}
-    )
-    }
-
- fun `isCs1`(`value`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_is_cs1(
         FfiConverterString.lower(`value`),_status)
 }
     )
@@ -4612,6 +4831,18 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_is_preimage(
         FfiConverterString.lower(`value`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Whether `username` is a LUD-16 username LUD-26 registers: `a-z0-9-_.`.
+         */ fun `isValidUsername`(`username`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_is_valid_username(
+        FfiConverterString.lower(`username`),_status)
 }
     )
     }
@@ -4706,6 +4937,19 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     }
 
 
+        /**
+         * What a melt of a note worth `value_msat` may spend on routing before the
+         * service fails it: `floor(value * ppm / 1e6)`.
+         */ fun `meltRoutingBudget`(`valueMsat`: kotlin.ULong, `fee`: FfiMintFee): kotlin.ULong {
+            return FfiConverterULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_melt_routing_budget(
+        FfiConverterULong.lower(`valueMsat`),FfiConverterTypeFfiMintFee.lower(`fee`),_status)
+}
+    )
+    }
+
+
     @Throws(LnurlcashException::class) fun `mergeRequest`(`callback`: kotlin.String, `k1s`: List<kotlin.String>, `newSecret`: kotlin.String): FfiRequest {
             return FfiConverterTypeFfiRequest.lift(
     uniffiRustCallWithError(LnurlcashException) { _status ->
@@ -4743,6 +4987,19 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_mint_address_url(
         FfiConverterString.lower(`payUrl`),_status)
+}
+    )
+    }
+
+
+        /**
+         * What a mint of `gross_msat` credits under `fee`, or null where the
+         * service would refuse it `insufficient value` (under 1000 msat).
+         */ fun `mintCredit`(`grossMsat`: kotlin.ULong, `fee`: FfiMintFee): kotlin.ULong? {
+            return FfiConverterOptionalULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_mint_credit(
+        FfiConverterULong.lower(`grossMsat`),FfiConverterTypeFfiMintFee.lower(`fee`),_status)
 }
     )
     }
@@ -4842,13 +5099,13 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * The message a SERVICE certifies for `hex(Q)` at `domain`. Null for a
-         * domain that names none.
-         */ fun `noteSignatureMessageForHash`(`id`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong): kotlin.String? {
+         * The message a SERVICE certifies for `hex(Q)` at `domain`, signed at Unix
+         * time `t`. Null for a domain that names none.
+         */ fun `noteSignatureMessageForHash`(`id`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `t`: kotlin.UInt): kotlin.String? {
             return FfiConverterOptionalString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_note_signature_message_for_hash(
-        FfiConverterString.lower(`id`),FfiConverterString.lower(`domain`),FfiConverterULong.lower(`amountMsat`),_status)
+        FfiConverterString.lower(`id`),FfiConverterString.lower(`domain`),FfiConverterULong.lower(`amountMsat`),FfiConverterUInt.lower(`t`),_status)
 }
     )
     }
@@ -4868,6 +5125,20 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
+         * `lnurlcash.fees` off a response body (a mint payRequest or a note's
+         * withdrawRequest). Null when it is missing or invalid, which a SERVICE
+         * that MUST advertise fees never sends; a free mint is zeros.
+         */ fun `parseFees`(`body`: kotlin.String): FfiMintFee? {
+            return FfiConverterOptionalTypeFfiMintFee.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_parse_fees(
+        FfiConverterString.lower(`body`),_status)
+}
+    )
+    }
+
+
+        /**
          * The answer to an [`internal_transfer_request`]. An ambiguous error means
          * the note may already be spent.
          */
@@ -4880,11 +5151,27 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
 
+        /**
+         * A plain LUD-06 invoice. For a mint invoice, use [`parse_mint_invoice`].
+         */
     @Throws(LnurlcashException::class) fun `parseInvoice`(`body`: kotlin.String, `requestedMsat`: kotlin.ULong): FfiInvoice {
             return FfiConverterTypeFfiInvoice.lift(
     uniffiRustCallWithError(LnurlcashException) { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_parse_invoice(
         FfiConverterString.lower(`body`),FfiConverterULong.lower(`requestedMsat`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Read a melt's `verify` answer: [`FfiMeltState`].
+         */
+    @Throws(LnurlcashException::class) fun `parseMeltVerify`(`body`: kotlin.String): FfiMeltState {
+            return FfiConverterTypeFfiMeltState.lift(
+    uniffiRustCallWithError(LnurlcashException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_parse_melt_verify(
+        FfiConverterString.lower(`body`),_status)
 }
     )
     }
@@ -4899,11 +5186,16 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     )
     }
 
- fun `parseMintFee`(`metadata`: kotlin.String): FfiMintFee? {
-            return FfiConverterOptionalTypeFfiMintFee.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_parse_mint_fee(
-        FfiConverterString.lower(`metadata`),_status)
+
+        /**
+         * A mint invoice, held to the `lnurlcash.credit` it quotes: at least what
+         * `fee` (the payRequest's `lnurlcash.fees`) gives, never under 1000 msat.
+         */
+    @Throws(LnurlcashException::class) fun `parseMintInvoice`(`body`: kotlin.String, `requestedMsat`: kotlin.ULong, `fee`: FfiMintFee): FfiInvoice {
+            return FfiConverterTypeFfiInvoice.lift(
+    uniffiRustCallWithError(LnurlcashException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_parse_mint_invoice(
+        FfiConverterString.lower(`body`),FfiConverterULong.lower(`requestedMsat`),FfiConverterTypeFfiMintFee.lower(`fee`),_status)
 }
     )
     }
@@ -4916,12 +5208,12 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
          * unknown, they come back attached to the error, so nothing can lose them
          * between the call and the catch.
          *
-         * Pass the request's `outputs` too. A `cp1` output that comes back without
-         * its certificate is [`LnurlcashError::Unverifiable`] whatever the policy
-         * says; a bearer output named by its hash may come back with its signature
-         * null, unless `policy.require_signatures` asks for one. An output missing
-         * from `outputs` is read as a hash, so leaving them out quietly drops the
-         * `cp1` check.
+         * Pass the request's `outputs` too: a swap answers one certificate per
+         * output in `c`, in order. A `cp1` output that comes back without its
+         * certificate is [`LnurlcashError::Unverifiable`] whatever the policy says;
+         * a bearer output named by its hash too, unless `policy.require_signatures`
+         * is turned off. Leaving `outputs` out reads the swap as having one hash
+         * output, which drops the `cp1` check and every certificate after the first.
          */
     @Throws(LnurlcashException::class) fun `parseMutation`(`body`: kotlin.String, `newSecrets`: List<kotlin.String>, `kind`: FfiMutationKind, `outputs`: List<kotlin.String>, `policy`: FfiPolicy): FfiMutation {
             return FfiConverterTypeFfiMutation.lift(
@@ -5047,8 +5339,8 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
         /**
          * Rotate into an output the caller already holds: a `cp1`, or a bearer
-         * note's hash, sent as `p1`. The request carries no secrets, because this
-         * crate never saw one - persist whatever stands behind `h` BEFORE the GET.
+         * note's hash, sent as `p`. The request carries no secrets, because this
+         * crate never saw one - persist whatever stands behind `h` BEFORE sending.
          * Refused before sending unless `h` names a note.
          */
     @Throws(LnurlcashException::class) fun `rotateRequestWithHash`(`callback`: kotlin.String, `k1`: kotlin.String, `h`: kotlin.String): FfiRequest {
@@ -5085,9 +5377,10 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * A register, update or unregister proof by a share's own key, bound to the
-         * service's `domain`, the lowercased username and, for register and update,
-         * the `cx1` put on file, as raw 64-byte BIP-340 signature hex.
+         * A register, update or unregister proof by a share's own key over a BIP-340
+         * tagged hash bound to the service's `domain`, the lowercased username and,
+         * for register and update, the `cx1` put on file, as raw 64-byte BIP-340
+         * signature hex.
          */
     @Throws(LnurlcashException::class) fun `signAddressProof`(`shareSecretKeyHex`: kotlin.String, `action`: kotlin.String, `domain`: kotlin.String, `username`: kotlin.String, `cx1`: kotlin.String?): kotlin.String {
             return FfiConverterString.lift(
@@ -5138,14 +5431,59 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * As [`rotate_request_with_hash`], for a split: `h` goes as `p1` and `h2`
-         * as `p2`, each a `cp1` or a bearer note's hash.
+         * As [`rotate_request_with_hash`], for a split: `h` is worth `amount_msat`
+         * and `h2` the rest, each a `cp1` or a bearer note's hash.
          */
     @Throws(LnurlcashException::class) fun `splitRequestWithHash`(`callback`: kotlin.String, `k1s`: List<kotlin.String>, `amountMsat`: kotlin.ULong, `h`: kotlin.String, `h2`: kotlin.String): FfiRequest {
             return FfiConverterTypeFfiRequest.lift(
     uniffiRustCallWithError(LnurlcashException) { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_split_request_with_hash(
         FfiConverterString.lower(`callback`),FfiConverterSequenceString.lower(`k1s`),FfiConverterULong.lower(`amountMsat`),FfiConverterString.lower(`h`),FfiConverterString.lower(`h2`),_status)
+}
+    )
+    }
+
+
+        /**
+         * What a swap's last output will be worth, or null where the service would
+         * refuse it `insufficient value`.
+         */ fun `swapRemainder`(`valueInMsat`: kotlin.ULong, `amountsMsat`: List<kotlin.ULong>): kotlin.ULong? {
+            return FfiConverterOptionalULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_swap_remainder(
+        FfiConverterULong.lower(`valueInMsat`),FfiConverterSequenceULong.lower(`amountsMsat`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Any swap, a POST: burn every note in `k1s` and mint one bearer note per
+         * secret in `new_secrets`, each but the last worth its amount in
+         * `amounts_msat` (one fewer than secrets) and the last the rest. The secrets
+         * are generated by the CALLER and come back on the request: persist them
+         * before sending.
+         */
+    @Throws(LnurlcashException::class) fun `swapRequest`(`callback`: kotlin.String, `k1s`: List<kotlin.String>, `newSecrets`: List<kotlin.String>, `amountsMsat`: List<kotlin.ULong>): FfiRequest {
+            return FfiConverterTypeFfiRequest.lift(
+    uniffiRustCallWithError(LnurlcashException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_swap_request(
+        FfiConverterString.lower(`callback`),FfiConverterSequenceString.lower(`k1s`),FfiConverterSequenceString.lower(`newSecrets`),FfiConverterSequenceULong.lower(`amountsMsat`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Any swap into outputs the caller already holds: each a `cp1` or a bearer
+         * note's hash. The request carries no secrets, because this crate never
+         * saw one - persist whatever stands behind each output BEFORE sending.
+         */
+    @Throws(LnurlcashException::class) fun `swapRequestWithOutputs`(`callback`: kotlin.String, `k1s`: List<kotlin.String>, `outputs`: List<kotlin.String>, `amountsMsat`: List<kotlin.ULong>): FfiRequest {
+            return FfiConverterTypeFfiRequest.lift(
+    uniffiRustCallWithError(LnurlcashException) { _status ->
+    UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_swap_request_with_outputs(
+        FfiConverterString.lower(`callback`),FfiConverterSequenceString.lower(`k1s`),FfiConverterSequenceString.lower(`outputs`),FfiConverterSequenceULong.lower(`amountsMsat`),_status)
 }
     )
     }
@@ -5214,11 +5552,9 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
          * LUD-25's offline verification as a yes or no: the certificate covers the
          * note `k1` spends at `domain` (the note URL, or its host) and
          * `amount_msat`, recovering to `mint_pubkey_hex`, and the spend opens the
-         * note there. A certificate over a superseded message still counts; see
-         * [`check_note`] for which one it was.
+         * note there. See [`check_note`] for when it was signed.
          *
-         * `k1` is a 64-hex preimage, a `ck1` or a `cw1`; `signature` a `cs1` or 65
-         * bytes of hex.
+         * `k1` is a 64-hex preimage, a `ck1` or a `cw1`; `signature` a `cs1`.
          */ fun `verifyNoteSignature`(`k1`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `signature`: kotlin.String, `mintPubkeyHex`: kotlin.String): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     uniffiRustCall() { _status ->
@@ -5230,11 +5566,11 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
         /**
-         * The raw current certificate check over exactly the 64-hex `hex(Q)` given,
-         * at `domain`. Prefer [`check_note`] or [`check_note_certificate`], which
-         * work the id out themselves.
-         */ fun `verifyNoteSignatureHash`(`id`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `signature`: kotlin.String, `mintPubkeyHex`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
+         * The raw certificate check over exactly the 64-hex `hex(Q)` given, at
+         * `domain`: the time it was signed at, or null. Prefer [`check_note`] or
+         * [`check_note_certificate`], which work the id out themselves.
+         */ fun `verifyNoteSignatureHash`(`id`: kotlin.String, `domain`: kotlin.String, `amountMsat`: kotlin.ULong, `signature`: kotlin.String, `mintPubkeyHex`: kotlin.String): kotlin.UInt? {
+            return FfiConverterOptionalUInt.lift(
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_lnurlcash_core_fn_func_verify_note_signature_hash(
         FfiConverterString.lower(`id`),FfiConverterString.lower(`domain`),FfiConverterULong.lower(`amountMsat`),FfiConverterString.lower(`signature`),FfiConverterString.lower(`mintPubkeyHex`),_status)

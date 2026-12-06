@@ -55,7 +55,7 @@ class Part2VectorTest {
         assertEquals("S/a'/0/i", conventions.str("walletChain"))
         assertEquals("S/a'/1/i", conventions.str("changeChain"))
         assertEquals("S/a'/2/n'/i", conventions.str("shareNote"))
-        assertEquals("LNURLcash:<domain>:<amount_msat>:<hex(Q)>", conventions.str("certificateMessage"))
+        assertEquals("LNURLcash:<domain>:<amount_msat>:<hex(Q)>:<t>", conventions.str("certificateMessage"))
         assertEquals("cs || BOLT11_amount_suffix(amount_msat)", conventions.str("certificateHrp"))
         assertEquals("chainCode (32) || P (33, compressed), BIP-32 order, 113 characters", conventions.str("cx1Payload"))
     }
@@ -110,7 +110,7 @@ class Part2VectorTest {
             .associate { it.jsonObject.str("notePubkey") to it.jsonObject.str("ck1") }
 
         val certificates = part2.array("certificates").map { it.jsonObject }
-        assertEquals(5, certificates.size)
+        assertEquals(6, certificates.size)
         for (certificate in certificates) {
             val pubkey = certificate.str("notePubkey")
             val domain = certificate.str("domain")
@@ -119,22 +119,22 @@ class Part2VectorTest {
             val message = certificate.str("message")
             val signature = certificate.str("signature")
             val cs1 = certificate.str("cs1")
+            val signedAt = certificate.long("t")
 
             // the message names the mint and the note's output key; the digest is the message
             // as a Lightning node signs it, which verification below only matches if the
             // facade computes the same one
-            assertEquals("LNURLcash:$domain:$amount:$pubkey", message, at)
+            assertEquals("LNURLcash:$domain:$amount:$pubkey:$signedAt", message, at)
             assertEquals(certificate.str("digest"), lightningSignedDigest(message).hex(), at)
 
-            assertEquals(cs1, encodeCs1WithAmount(amount, signature), at)
-            assertEquals(Cs1(amount, signature), decodeCs1WithAmount(cs1), at)
+            assertEquals(cs1, encodeCs1WithAmount(amount, signature, signedAt.toUInt()), at)
+            assertEquals(Cs1(amount, signature, signedAt), decodeCs1WithAmount(cs1), at)
             assertTrue(isCs1WithAmount(cs1), at)
-            assertEquals(signature, decodeAnyCs1(cs1), at)
-            assertNull(decodeCs1(cs1), "$at: a current certificate is not legacy")
-            assertFalse(isCs1(cs1), "$at: a current certificate is not legacy")
 
             // recovers to the mint's key, by the note's output key at its domain...
             assertTrue(verifyNoteSignatureHash(pubkey, domain, amount, cs1, mintPubkey), at)
+            val retimed = encodeCs1WithAmount(amount, signature, (signedAt + 1).toUInt())
+            assertFalse(verifyNoteSignatureHash(pubkey, domain, amount, retimed, mintPubkey), "$at: another time")
             // ...and to nothing it does not cover
             assertFalse(verifyNoteSignatureHash(pubkey, domain, amount + 1, cs1, mintPubkey), "$at: another amount")
             val elsewhere = certificates.map { it.str("domain") }.first { it != domain }
@@ -154,18 +154,7 @@ class Part2VectorTest {
             }
         }
 
-        // a certificate signed before luds 92abbb3 names no domain: the full check still
-        // reads it, the current-only hash check does not
-        val legacy = part2.array("legacyCertificates").map { it.jsonObject }
-        assertTrue(legacy.isNotEmpty())
-        for (certificate in legacy) {
-            val pubkey = certificate.str("notePubkey")
-            val amount = certificate.long("amountMsat")
-            assertEquals("LNURLcash:$amount:$pubkey", certificate.str("message"))
-            val cs1 = certificate.str("cs1")
-            assertFalse(verifyNoteSignatureHash(pubkey, mintDomain, amount, cs1, mintPubkey), "legacy $amount: not current")
-            assertTrue(verifyNoteSignature(ck1Of.getValue(pubkey), mintDomain, amount, cs1, mintPubkey), "legacy $amount")
-        }
+
     }
 
     @Test
@@ -176,7 +165,7 @@ class Part2VectorTest {
             }
         }.toMap()
         val proofs = part2.array("addressProofs").map { it.jsonObject }
-        assertEquals(7, proofs.size)
+        assertEquals(6, proofs.size)
         val actions = proofs.map { it.str("action") }.toSet()
         assertEquals(setOf("register", "update", "unregister"), actions)
         for (proof in proofs) {
@@ -189,9 +178,9 @@ class Part2VectorTest {
             val at = "$action $username@$domain"
 
             // the message the digest is of, in the spec's own words
-            val expected = "LNURLcash:$action:$domain:${username.lowercase()}" + (cx1?.let { ":$it" } ?: "")
+            val expected = "$domain:${username.lowercase()}" + (cx1?.let { ":$it" } ?: "")
             assertEquals(expected, proof.str("message"), at)
-            assertEquals(proof.str("digest"), sha256(expected.toByteArray()).hex(), at)
+            assertEquals(proof.str("digest"), addressProofVectorDigest(action, expected).hex(), at)
 
             val key = shareKeyOf.getValue(signerCx1)
             assertEquals(signature, signAddressProof(key, action, domain, username, cx1), at)
@@ -429,3 +418,8 @@ internal fun bip39Seed(mnemonic: String): String =
         .generateSecret(PBEKeySpec(mnemonic.toCharArray(), "mnemonic".toByteArray(), 2048, 512))
         .encoded
         .hex()
+
+internal fun addressProofVectorDigest(action: String, message: String): ByteArray {
+    val tag = sha256("LNURLcash/$action".toByteArray())
+    return sha256(tag, tag, message.toByteArray())
+}

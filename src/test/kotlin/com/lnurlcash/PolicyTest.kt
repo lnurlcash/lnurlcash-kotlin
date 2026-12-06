@@ -41,8 +41,8 @@ class PolicyTest {
     private val changeSignature = "cd".repeat(65)
 
     private val bareOk = """{"status":"OK"}"""
-    private val firstSigned = """{"status":"OK","sig":"$signature"}"""
-    private val bothSigned = """{"status":"OK","sig":"$signature","sig2":"$changeSignature"}"""
+    private val firstSigned = """{"status":"OK","c":["$signature"]}"""
+    private val bothSigned = """{"status":"OK","c":["$signature","$changeSignature"]}"""
 
     /** One call against a service answering [answers], and what it came back as. */
     private fun <T> against(
@@ -62,8 +62,8 @@ class PolicyTest {
     }
 
     @Test
-    fun `the default tolerates a no-signer legacy hash output`() {
-        val client = LnurlcashClient()
+    fun `explicit policy admits an unsigned bearer output`() {
+        val client = LnurlcashClient(requireSignatures = false)
         val outcomes = listOf(
             against(json(bareOk)) { client.rotate(it, k1) },
             against(json(bareOk)) { client.merge(it, listOf(k1, secret(9))) },
@@ -108,15 +108,15 @@ class PolicyTest {
     }
 
     @Test
-    fun `a cp1 change without sig2 is unverifiable`() {
-        val client = LnurlcashClient()
+    fun `a cp1 change without its certificate is unverifiable`() {
+        val client = LnurlcashClient(requireSignatures = false)
         // the change is a cp1 note, owed its certificate in sig2 exactly as a
         // first output is owed one in sig: the change is not a lesser note
         val (uncertified, _) = against(json(firstSigned)) {
             client.splitWithHash(it, listOf(k1), 5_000, hash, cp1s[1])
         }
         assertTrue(uncertified is MutationOutcome.Unverifiable, "got $uncertified")
-        assertTrue("change" in uncertified.message, uncertified.message)
+        assertTrue("output 2" in uncertified.message, uncertified.message)
 
         // the other way round the change is a legacy hash accepted in no-signer mode
         val (plainChange, _) = against(json(firstSigned)) {
@@ -148,7 +148,7 @@ class PolicyTest {
         assertTrue(split is MutationOutcome.Unverifiable, "got $split")
         assertEquals(drawn.secrets, split.newSecrets)
         assertEquals(2, split.newSecrets.size)
-        assertTrue("change" in split.message, split.message)
+        assertTrue("output 2" in split.message, split.message)
 
         // a caller-named hash output is refused too, with nothing of ours to carry
         val (named, _) = against(json(bareOk)) { strict.rotateWithHash(it, k1, hash) }
@@ -165,9 +165,9 @@ class PolicyTest {
     @Test
     fun `requireMintPubkey refuses a note with no key, by default and only by its own option`() {
         fun withdrawRequest(key: String?): String =
-            """{"tag":"withdrawRequest","callback":"https://mint.example/w/cb","k1":"$k1",""" +
-                """"minWithdrawable":1000,"maxWithdrawable":21000""" +
-                (if (key == null) "" else ""","mintPubkey":"$key"""") + "}"
+            """{"tag":"withdrawRequest","callback":"https://mint.example/w/cb",
+                "minWithdrawable":1000,"maxWithdrawable":21000,"payLink":"https://mint.example/p",
+                "lnurlcash":{"fees":{"base_msat":0,"ppm":0}${if (key == null) "" else ""","mintPubkey":"$key""""}}}"""
 
         fun fetch(client: LnurlcashClient, body: String): NoteInfo =
             CannedService(body).use { service ->
@@ -211,7 +211,7 @@ class PolicyTest {
 
         // the same lost answer to a hash output completes as a success
         val (plain, plainService) = against(CannedService.Answer.Drop, json(bareOk)) {
-            LnurlcashClient().rotateWithHash(it, k1, hash)
+            LnurlcashClient(requireSignatures = false).rotateWithHash(it, k1, hash)
         }
         assertEquals(MutationOutcome.Confirmed(HashedNote(null)), plain)
         assertEquals(2, plainService.requests.size)
@@ -219,7 +219,7 @@ class PolicyTest {
         // and a generated output keeps its secret across the re-send
         val drawn = Drawn()
         val (generated, _) = against(CannedService.Answer.Drop, json(bareOk)) {
-            LnurlcashClient(secretSource = drawn::next).rotate(it, k1)
+            LnurlcashClient(secretSource = drawn::next, requireSignatures = false).rotate(it, k1)
         }
         assertTrue(generated is MutationOutcome.Confirmed, "got $generated")
         assertEquals(drawn.secrets.single(), generated.value.k1)
