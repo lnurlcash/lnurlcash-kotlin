@@ -147,9 +147,9 @@ class Lud26SpecVectorTest {
         )
         for (case in cases) {
             val at = case.action
-            val expected = "LNURLcash:${case.action}:$domain:$username" + (case.bound?.let { ":$it" } ?: "")
+            val expected = "$domain:$username" + (case.bound?.let { ":$it" } ?: "")
             assertEquals(case.proof.str("message"), expected, at)
-            assertEquals(case.proof.str("digest"), sha256(expected.toByteArray()).hex(), at)
+            assertEquals(case.proof.str("digest"), addressProofVectorDigest(case.action, expected).hex(), at)
             val signature = signAddressProof(case.signer, case.action, domain, username, case.bound)
             assertEquals(case.proof.str("sig"), signature, at)
             assertTrue(verifyAddressProof(case.signerCx1, signature, case.action, domain, username, case.bound), at)

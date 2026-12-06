@@ -60,5 +60,4 @@ internal fun JsonElement.mintFee(): MintFee =
     MintFee(
         baseFeeMsat = jsonObject.long("baseFeeMsat"),
         feePpm = jsonObject.long("feePpm"),
-        addressFeeMsat = jsonObject.longOrNull("addressFeeMsat"),
     )

@@ -15,8 +15,6 @@ import uniffi.lnurlcash_core.cashDomainIndices as coreCashDomainIndices
 import uniffi.lnurlcash_core.cashNodeToCx1 as coreCashNodeToCx1
 import uniffi.lnurlcash_core.decodeCk1 as coreDecodeCk1
 import uniffi.lnurlcash_core.decodeCp1 as coreDecodeCp1
-import uniffi.lnurlcash_core.decodeCs1 as coreDecodeCs1
-import uniffi.lnurlcash_core.decodeAnyCs1 as coreDecodeAnyCs1
 import uniffi.lnurlcash_core.decodeCs1WithAmount as coreDecodeCs1WithAmount
 import uniffi.lnurlcash_core.decodeCx1 as coreDecodeCx1
 import uniffi.lnurlcash_core.deriveCashChild as coreDeriveCashChild
@@ -38,18 +36,15 @@ import uniffi.lnurlcash_core.legacyDeriveNoteSecretKey as coreLegacyDeriveNoteSe
 import uniffi.lnurlcash_core.verifyAddressProof as coreVerifyAddressProof
 import uniffi.lnurlcash_core.encodeCk1 as coreEncodeCk1
 import uniffi.lnurlcash_core.encodeCp1 as coreEncodeCp1
-import uniffi.lnurlcash_core.encodeCs1 as coreEncodeCs1
 import uniffi.lnurlcash_core.encodeCs1WithAmount as coreEncodeCs1WithAmount
 import uniffi.lnurlcash_core.encodeCx1 as coreEncodeCx1
 import uniffi.lnurlcash_core.generateNoteSecret as coreGenerateNoteSecret
 import uniffi.lnurlcash_core.grossUpForMintFee as coreGrossUpForMintFee
 import uniffi.lnurlcash_core.hashK1 as coreHashK1
 import uniffi.lnurlcash_core.isAllowedServiceUrl as coreIsAllowedServiceUrl
-import uniffi.lnurlcash_core.isAnyCs1 as coreIsAnyCs1
 import uniffi.lnurlcash_core.isBolt11Invoice as coreIsBolt11Invoice
 import uniffi.lnurlcash_core.isCk1 as coreIsCk1
 import uniffi.lnurlcash_core.isCp1 as coreIsCp1
-import uniffi.lnurlcash_core.isCs1 as coreIsCs1
 import uniffi.lnurlcash_core.isCx1 as coreIsCx1
 import uniffi.lnurlcash_core.isPreimage as coreIsPreimage
 import uniffi.lnurlcash_core.mintAddressUrl as coreMintAddressUrl
@@ -58,7 +53,7 @@ import uniffi.lnurlcash_core.noteIdOf as coreNoteIdOf
 import uniffi.lnurlcash_core.noteK1 as coreNoteK1
 import uniffi.lnurlcash_core.noteLookupOf as coreNoteLookupOf
 import uniffi.lnurlcash_core.noteSignature as coreNoteSignature
-import uniffi.lnurlcash_core.parseMintFee as coreParseMintFee
+import uniffi.lnurlcash_core.parseFees as coreParseFees
 import uniffi.lnurlcash_core.recoverNoteOwnershipPubkey as coreRecoverNoteOwnershipPubkey
 import uniffi.lnurlcash_core.resolveLnurlInput as coreResolveLnurlInput
 import uniffi.lnurlcash_core.resolveMintInput as coreResolveMintInput
@@ -174,22 +169,8 @@ public fun isPreimage(value: String): Boolean = coreIsPreimage(value)
 /**
  * Verify a note's certificate against the mint's pubkey, offline.
  *
- * A certificate is bound to the mint: it signs
- * `LNURLcash:<domain>:<amount_msat>:<hex(Q)>`, so [domain] (the note URL, the
- * mint URL or a bare host; only its lowercase hostname counts) is part of the
- * check. A certificate issued for another mint verifies as `false`. One a mint
- * signed before luds `92abbb3`, which names no domain, still verifies.
- *
- * Accepts the recovery id at either end of the signature, because
- * implementations disagree about which end it belongs on. Trying both is safe:
- * the wrong ordering recovers an unrelated key that cannot match.
- *
- * [k1] is a 64-hex bearer preimage or a `ck1`; its id is found locally, so
- * checking one needs no network either. [signatureHex] may be a current
- * amount-bearing `cs1`, a legacy fixed-prefix `cs1`, or the same 65 bytes as
- * hex. Decode the certificate separately when its carried amount is needed.
- * A k1 that is neither 64 hex nor a `ck1` that verifies has no id to check,
- * and is a plain `false`.
+ * The timed certificate binds the output key, mint domain, amount and
+ * issuance time. [k1] is checked locally against the mint's domain.
  */
 public fun verifyNoteSignature(
     k1: String,
@@ -215,7 +196,7 @@ public fun verifyNoteSignatureHash(
     amountMsat: Long,
     signatureHex: String,
     mintPubkeyHex: String,
-): Boolean = coreVerifyNoteSignatureHash(h, domain, amountMsat.toULong(), signatureHex, mintPubkeyHex)
+): Boolean = coreVerifyNoteSignatureHash(h, domain, amountMsat.toULong(), signatureHex, mintPubkeyHex) != null
 
 // ---- LUD-25 notes keyed by a public key, and LUD-26 derivation ----
 //
@@ -226,7 +207,7 @@ public fun verifyNoteSignatureHash(
 // prevout is bound to the mint's domain. A `ck1` therefore spends at one mint
 // only, which is why signing and verifying one take the domain. The mint
 // certifies each note with `cs1...`, a signature over
-// `LNURLcash:<domain>:<amount_msat>:<hex(Q)>`, so a recipient can check a note
+// `LNURLcash:<domain>:<amount_msat>:<hex(Q)>:<t>`, so a recipient can check a note
 // offline with nothing but its `ck1`, `cs1` and the mint's host.
 //
 // LUD-26 says how a wallet derives those keys from a seed: plain BIP-32 below
@@ -275,15 +256,6 @@ public fun decodeCk1(value: String): String? = coreDecodeCk1(value)
 
 public fun isCk1(value: String): Boolean = coreIsCk1(value)
 
-/** A legacy fixed-prefix `cs1`, retained so existing callers keep working. */
-public fun encodeCs1(signatureHex: String): String = coreEncodeCs1(signatureHex)
-
-/** Decode only a legacy fixed-prefix `cs1`. New code should use [decodeCs1WithAmount]. */
-public fun decodeCs1(value: String): String? = coreDecodeCs1(value)
-
-/** True only for a legacy fixed-prefix `cs1`. */
-public fun isCs1(value: String): Boolean = coreIsCs1(value)
-
 /**
  * Encode a current mint certificate with its amount in the human-readable
  * prefix, using the same amount suffix rules as BOLT 11.
@@ -292,9 +264,9 @@ public fun isCs1(value: String): Boolean = coreIsCs1(value)
  * note in the open. The signature itself must cover the same amount; encoding
  * does not sign or verify it.
  */
-public fun encodeCs1WithAmount(amountMsat: Long, signatureHex: String): String {
-    require(amountMsat >= 0) { "amountMsat must be non-negative" }
-    return coreEncodeCs1WithAmount(amountMsat.toULong(), signatureHex)
+public fun encodeCs1WithAmount(amountMsat: Long, signatureHex: String, signedAt: UInt): String {
+    require(amountMsat > 0) { "amountMsat must be positive" }
+    return coreEncodeCs1WithAmount(amountMsat.toULong(), signatureHex, signedAt)
 }
 
 /**
@@ -309,12 +281,6 @@ public fun decodeCs1WithAmount(value: String): Cs1? =
 
 /** True only for a current amount-bearing `cs1`. */
 public fun isCs1WithAmount(value: String): Boolean = decodeCs1WithAmount(value) != null
-
-/** Decode the signature from either a current or legacy `cs1`. */
-public fun decodeAnyCs1(value: String): String? = coreDecodeAnyCs1(value)
-
-/** True for either a current or legacy `cs1`. */
-public fun isAnyCs1(value: String): Boolean = coreIsAnyCs1(value)
 
 /**
  * A share as a `cx1`: its chain code followed by its 33-byte compressed public
@@ -441,17 +407,9 @@ public fun signNoteOwnership(secretKeyHex: String, domain: String): String =
  * 64-byte BIP-340 signature in hex. [shareSecretKeyHex] is the private key of
  * [deriveShareNode] (its first 64 hex characters).
  *
- * The proof is bound to the service and to what it authorises, so it cannot be
- * replayed elsewhere. It signs `sha256` of:
- *
- * - `register`: `LNURLcash:register:<domain>:<username>:<cx1>`
- * - `update`: `LNURLcash:update:<domain>:<username>:<new cx1>`, signed by the
- *   key on file; a PUT also carries a `register` proof by the new share
- * - `unregister`: `LNURLcash:unregister:<domain>:<username>`, with no [cx1]
- *
- * [username] is lowercased and [domain] reduced to its hostname before
- * signing. [cx1] is the `cx1` string being put on file, required for
- * `register` and `update` and refused for `unregister`.
+ * The proof uses an action-specific BIP-340 tagged hash. Register and update
+ * bind the mint domain, username and new [cx1]. Unregister binds the domain
+ * and username. An update also needs a register proof from the new key.
  */
 public fun signAddressProof(
     shareSecretKeyHex: String,
@@ -614,8 +572,8 @@ public fun withNewK1(url: String, k1: String, amountMsat: Long, signature: Strin
 public fun withoutK1(url: String, amountMsat: Long, signature: String? = null): String? =
     coreWithoutK1(url, amountMsat.toULong(), signature)
 
-/** Parse a mint's advertised fee out of payRequest metadata. Null means fee-free. */
-public fun parseMintFee(metadata: String): MintFee? = coreParseMintFee(metadata)?.toKotlin()
+/** Parse the advertised fees from a mint payRequest or withdrawRequest JSON response. */
+public fun parseFees(body: String): MintFee? = coreParseFees(body)?.toKotlin()
 
 /** What a note will be worth after the mint withholds its fee. */
 public fun applyMintFee(grossMsat: Long, fee: MintFee): Long =
@@ -638,13 +596,11 @@ public fun sameInvoice(a: String, b: String): Boolean = coreSameInvoice(a, b)
 internal fun FfiMintFee.toKotlin(): MintFee = MintFee(
     baseFeeMsat = baseFeeMsat.toLong(),
     feePpm = feePpm.toLong(),
-    addressFeeMsat = addressFeeMsat?.toLong(),
 )
 
 internal fun MintFee.toFfi(): FfiMintFee = FfiMintFee(
     baseFeeMsat = baseFeeMsat.toULong(),
     feePpm = feePpm.toULong(),
-    addressFeeMsat = addressFeeMsat?.toULong(),
 )
 
 internal fun FfiCx1.toKotlin(): Cx1 = Cx1(chainCode = chainCode, pubkey = pubkey)
@@ -659,4 +615,4 @@ internal fun NotePath.toFfi(): FfiNotePath = when (this) {
     is NotePath.Share -> FfiNotePath.Share(account.toUInt(), share.toUInt(), index.toUInt())
 }
 
-internal fun FfiCs1.toKotlin(): Cs1 = Cs1(amountMsat = amountMsat.toLong(), signature = signature)
+internal fun FfiCs1.toKotlin(): Cs1 = Cs1(amountMsat = amountMsat.toLong(), signature = signature, signedAt = t.toLong())

@@ -25,7 +25,7 @@ class ProtocolTest {
             println("skipping: the conformance repo's mock mint was not found")
             return
         }
-        mint.use { runBlocking { block(it, LnurlcashClient()) } }
+        mint.use { runBlocking { block(it, LnurlcashClient(timeout = Duration.ofSeconds(3))) } }
     }
 
     /**
@@ -46,7 +46,7 @@ class ProtocolTest {
             println("skipping: the conformance repo's mock mint was not found")
             return
         }
-        mint.use { runBlocking { block(it, LnurlcashClient(mutationRetries = 0)) } }
+        mint.use { runBlocking { block(it, LnurlcashClient(timeout = Duration.ofSeconds(3), mutationRetries = 0)) } }
     }
 
     @Test
@@ -70,11 +70,12 @@ class ProtocolTest {
     }
 
     @Test
-    fun `refuses a service that echoes a different k1`() = withMint("--echoWrongK1=true") { mint, client ->
+    fun `looks up a note without asking for an echoed spend`() = withMint("--echoWrongK1=true") { mint, client ->
         val k1 = secret(3)
         mint.credit(k1, 21_000)
-        val failure = runCatching { client.fetchNoteInfo(mint.noteUrl(k1)) }.exceptionOrNull()
-        assertTrue(failure is LnurlcashException.Protocol, "got $failure")
+        val info = client.fetchNoteInfo(mint.noteUrl(k1))
+        assertEquals(k1, info.k1)
+        assertEquals(21_000, info.maxWithdrawableMsat)
     }
 
     @Test
@@ -92,14 +93,6 @@ class ProtocolTest {
         val signature = rotated.signature!!
         assertTrue(verifyNoteSignature(rotated.k1, mint.url, 21_000, signature, mint.pubkey))
         assertTrue(!verifyNoteSignature(rotated.k1, mint.url, 21_001, signature, mint.pubkey))
-    }
-
-    @Test
-    fun `accepts the other recovery id layout`() = withMint("--signatureLayout=leading") { mint, client ->
-        val k1 = secret(5)
-        mint.credit(k1, 21_000)
-        val rotated = client.rotate(mint.callback(), k1).getOrThrow()
-        assertTrue(verifyNoteSignature(rotated.k1, mint.url, 21_000, rotated.signature!!, mint.pubkey))
     }
 
     @Test
@@ -179,8 +172,8 @@ class ProtocolTest {
         mint.credit(k1, 21_000)
 
         val receipt = client.melt(mint.callback(), k1, "lnbc210n1pjqrstuvwxyz").getOrThrow()
-        assertEquals("lnbc210n1pjqrstuvwxyz", receipt.invoice)
         assertEquals("pending", mint.noteState(k1))
+        assertEquals(MeltStatus.InFlight, client.fetchMeltStatus(receipt.verifyUrl!!))
 
         // and every other operation is locked out until it resolves
         val blocked = client.rotate(mint.callback(), k1)
@@ -211,11 +204,10 @@ class ProtocolTest {
         // The wallet chooses the secret, before any invoice exists, and
         // persists it before paying. The service is told sha256 of it, no more.
         val mintSecret = secret(42)
-        val invoice = client.requestMintInvoice(pay.callback, 21_000, mintSecret)
-        assertTrue(!invoice.disposable)
+        val invoice = client.requestMintInvoice(pay, 21_000, mintSecret)
         val verifyUrl = invoice.verifyUrl!!
-        val paymentHash = verifyUrl.substringAfterLast('/')
-        mint.settle(paymentHash)
+        assertEquals(21_000, invoice.creditMsat)
+        mint.settle(verifyUrl.substringAfterLast('/'))
 
         val status = client.fetchInvoiceStatus(verifyUrl)
         assertTrue(status.settled)
@@ -223,7 +215,7 @@ class ProtocolTest {
         // forwarded the payment learned it; under the earlier draft that made
         // all of them holders of the note. Here it redeems nothing.
         val preimage = status.preimage!!
-        assertEquals(paymentHash, hashK1(preimage))
+        assertTrue(!verifyUrl.contains(hashK1(preimage)))
         assertNotEquals(mintSecret, preimage)
         assertTrue(
             runCatching { client.fetchNoteInfo(buildNoteUrl(withdrawLink, preimage)!!) }.isFailure,
@@ -246,7 +238,7 @@ class ProtocolTest {
         // wallet never pays for a quote the service was always going to reject.
         assertTrue(
             runCatching {
-                client.requestMintInvoice(pay.callback, 21_000, "not-a-32-byte-secret")
+                client.requestMintInvoice(pay, 21_000, "not-a-32-byte-secret")
             }.isFailure,
         )
 
@@ -262,9 +254,9 @@ class ProtocolTest {
     }
 
     @Test
-    fun `no fee advertised means fee free`() = withMint { mint, client ->
+    fun `a fee-free mint advertises zero`() = withMint { mint, client ->
         val pay = client.fetchPayRequest("${mint.url}/.well-known/lnurlp/mint")
-        assertNull(pay.mintFee)
+        assertEquals(MintFee(baseFeeMsat = 0, feePpm = 0), pay.mintFee)
     }
 
     @Test
@@ -375,14 +367,13 @@ class ProtocolTest {
             mint.credit(k1, 21_000)
 
             val outcome = client.rotate(mint.callback(), k1)
-            assertTrue(outcome is MutationOutcome.Rejected, "got $outcome")
+            assertTrue(outcome is MutationOutcome.Unknown, "got $outcome")
         }
 
     @Test
-    fun `a no-signer legacy mint is tolerated by default`() =
-        withMint("--signatures=false") { mint, client ->
-            // The tolerant default preserves landed legacy outputs when the
-            // reference mint has no signer; strict wallet parity is below.
+    fun `explicit policy admits unsigned bearer outputs`() =
+        withMint("--signatures=false") { mint, _ ->
+            val client = LnurlcashClient(requireSignatures = false, requireMintPubkey = false)
             val k1 = secret(32)
             mint.credit(k1, 21_000)
 

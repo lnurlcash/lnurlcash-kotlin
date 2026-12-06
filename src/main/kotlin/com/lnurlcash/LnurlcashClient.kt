@@ -7,11 +7,17 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import uniffi.lnurlcash_core.FfiPolicy
+import uniffi.lnurlcash_core.FfiMethod
+import uniffi.lnurlcash_core.FfiMeltState
+import uniffi.lnurlcash_core.FfiSpendVerdict
+import uniffi.lnurlcash_core.checkSpend
 import uniffi.lnurlcash_core.FfiRequest
 import uniffi.lnurlcash_core.LnurlcashException
 import uniffi.lnurlcash_core.invoiceRequest
@@ -26,7 +32,10 @@ import uniffi.lnurlcash_core.parseInvoice
 import uniffi.lnurlcash_core.parseMintAddress
 import uniffi.lnurlcash_core.FfiMutationKind
 import uniffi.lnurlcash_core.parseMutation
-import uniffi.lnurlcash_core.parseNoteInfo
+import uniffi.lnurlcash_core.parseNoteInfoByHash
+import uniffi.lnurlcash_core.parseMintInvoice
+import uniffi.lnurlcash_core.mintCredit
+import uniffi.lnurlcash_core.parseMeltVerify
 import uniffi.lnurlcash_core.parsePayRequest
 import uniffi.lnurlcash_core.parseVerify
 import uniffi.lnurlcash_core.payRequestRequest
@@ -41,7 +50,7 @@ import uniffi.lnurlcash_core.verifyRequest
  *
  * Everything about the protocol - what to request, what a response means, which
  * secrets must survive a failure - lives in the Rust core. This class performs
- * the GET and shapes the result into Kotlin types.
+ * the HTTP exchange and shapes the result into Kotlin types.
  *
  * Mutating operations return [MutationOutcome] rather than throwing. That is
  * the point of this wrapper: the dangerous case is not an error but an
@@ -58,29 +67,18 @@ import uniffi.lnurlcash_core.verifyRequest
  * @param secretSource where replacement note secrets come from. Substitute for
  *   a hardware RNG - and note that a predictable secret is a note anyone can
  *   spend.
- * @param requireSignatures demand the raw Part 1 signature over a legacy hash
- *   output, matching the committed reference wallet. Off by default to admit
- *   the reference mint's no-signer mode. A `cp1` output is owed its `cs1`
- *   certificate whatever this says. With it on, an unsigned hash output is
- *   [MutationOutcome.Unverifiable], carrying the fresh secrets.
- * @param requireMintPubkey refuse a `withdrawRequest` that publishes no
- *   `mintPubkey`, or one that is not a 33-byte compressed key: the key a `cp1`
- *   note's certificate verifies against. On by default. Turn it off only for a
- *   Part 1-only service that publishes none, knowing that nothing it issues can
- *   then be checked offline.
- * @param mutationRetries how many times to re-send a rotate, split or merge
- *   whose outcome the transport lost. LUD-25 requires a service to answer a
- *   byte-identical retry with the original success, so re-sending resolves the
- *   ambiguity rather than compounding it. Never applied to a melt, which
- *   carries `pr`, is paid asynchronously and has no replay guarantee. Zero
- *   gives up on the first ambiguous answer.
+ * @param requireSignatures require a timed certificate for every swap output.
+ *   A key output requires one even if this is false.
+ * @param requireMintPubkey require the service to publish its signing key.
+ * @param mutationRetries how many times to re-send an identical request when
+ *   its outcome is unknown. Zero gives up after the first ambiguous answer.
  */
 public class LnurlcashClient(
     private val timeout: Duration = Duration.ofSeconds(30),
-    private val http: OkHttpClient = defaultHttpClient(timeout),
+    http: OkHttpClient = defaultHttpClient(timeout),
     private val offline: Boolean = false,
     private val secretSource: () -> String = ::generateNoteSecret,
-    private val requireSignatures: Boolean = false,
+    private val requireSignatures: Boolean = true,
     private val requireMintPubkey: Boolean = true,
     private val mutationRetries: Int = 1,
 ) {
@@ -96,41 +94,17 @@ public class LnurlcashClient(
         requireMintPubkey = requireMintPubkey,
     )
 
+    private val transport = http.newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .retryOnConnectionFailure(false)
+        .build()
+
     public companion object {
         /**
-         * An HTTP client that will not retry behind this library's back.
-         *
-         * This is the single most important line in this file, and it is worth
-         * saying why in full.
-         *
-         * Every LNURLcash mutation - rotate, split, merge, melt - is an HTTP
-         * GET. HTTP considers GET idempotent, so clients retry one freely when
-         * a connection fails mid-flight. An LNURLcash mutation is emphatically
-         * not idempotent: the first attempt burns the input note.
-         *
-         * For most of this draft's life that was fatal. A service applied a
-         * rotate, the connection dropped, a retrying client sent it again, got
-         * "invalid or already spent k1" for the second attempt, and reported a
-         * definitive rejection. The caller concluded nothing had happened and
-         * discarded the fresh secret - which was the only copy of the note the
-         * service had just minted. The money was gone, and every layer had
-         * behaved reasonably.
-         *
-         * The JDK's own `java.net.http.HttpClient` does exactly that resend
-         * and offers no way to switch it off, which is why this library
-         * depends on OkHttp rather than using what is already in the JDK.
-         *
-         * LUD-25 has since closed the hole at the other end: a service MUST
-         * now answer a byte-identical rotate, split or merge with the success
-         * it already returned. So this client re-sends one whose answer was
-         * lost - deliberately, bounded, and never a melt. See
-         * `mutationRetries`.
-         *
-         * Transport-level retries stay off all the same. A deliberate retry
-         * this library counts is a different thing from an invisible one it
-         * does not, and a service that has not caught up still answers the
-         * second attempt as already spent. If you supply your own client, it
-         * MUST have retries disabled.
+         * HTTP retries and redirects are disabled. The library retries
+         * identical mutations explicitly and never forwards bearer material
+         * to a redirect destination.
          */
         public fun defaultHttpClient(timeout: Duration): OkHttpClient =
             OkHttpClient.Builder()
@@ -143,28 +117,28 @@ public class LnurlcashClient(
                 .build()
     }
 
-    /**
-     * The informational GET. Never burns, rotates or alters the note.
-     *
-     * This necessarily puts the secret on the wire, so a caller still holding
-     * the note afterwards should [rotate] it.
-     *
-     * The URL's k1 may be a Part 2 `ck1`. Whatever k1 the service echoes back
-     * is compared as the note it names, not as a string: one Part 2 note has
-     * more than one valid `ck1`, so a service echoing another spelling of the
-     * queried note has named the same note, while one naming any other note is
-     * refused as a [LnurlcashException.Protocol].
-     */
+    /** Look up a note by its public reference, keeping the spend local. */
     public suspend fun fetchNoteInfo(url: String): NoteInfo {
-        val body = get(noteInfoRequest(url))
-        val info = parseNoteInfo(body, url, policy)
+        val k1 = noteK1(url) ?: throw LnurlcashException.RequestRefused("missing note spend")
+        val spend = checkSpend(k1, url)
+        if (spend == null || spend.verdict is FfiSpendVerdict.Fails) {
+            throw LnurlcashException.RequestRefused("the spend does not open this note")
+        }
+        val reference = noteLookupOf(k1)
+            ?: throw LnurlcashException.RequestRefused("invalid note spend")
+        val lookup = buildNoteInfoUrlByHash(url, reference)
+            ?: throw LnurlcashException.RequestRefused("invalid note URL")
+        val info = parseNoteInfoByHash(send(noteInfoRequest(lookup)), policy)
         return NoteInfo(
             callback = info.callback,
-            k1 = info.k1,
+            k1 = k1,
             maxWithdrawableMsat = info.maxWithdrawable.toLong(),
             minWithdrawableMsat = info.minWithdrawable.toLong(),
             defaultDescription = info.defaultDescription,
             mintPubkey = info.mintPubkey,
+            fees = info.fees.toKotlin(),
+            payLink = info.payLink,
+            signature = info.signature,
         )
     }
 
@@ -296,8 +270,7 @@ public class LnurlcashClient(
      * means keep everything and try again later.
      */
     public suspend fun probeBurnedNote(url: String): NoteFate = try {
-        fetchNoteInfo(url)
-        NoteFate.LIVE
+        if (fetchNoteInfo(url).maxWithdrawableMsat > 0) NoteFate.LIVE else NoteFate.GONE
     } catch (err: LnurlcashException.NoteSpent) {
         NoteFate.GONE
     } catch (err: LnurlcashException.NoteUnknown) {
@@ -310,10 +283,8 @@ public class LnurlcashClient(
      * Resolve what a split's change or a merge's output is actually worth, then
      * rotate it.
      *
-     * Neither response carries an amount, and a fee-charging service may have
-     * deducted from a split's change or refunded into a merge's result. The
-     * authoritative value comes from the informational GET - which puts the
-     * secret on the wire, so a rotate follows, best-effort.
+     * Read the authoritative value using a public note reference, then
+     * move it to a fresh secret.
      */
     public suspend fun settleNote(
         baseUrl: String,
@@ -324,6 +295,9 @@ public class LnurlcashClient(
         val url = withNewK1(baseUrl, k1, expectedAmountMsat, signature)
             ?: throw LnurlcashException.RequestRefused("that note URL does not parse")
         val info = fetchNoteInfo(url)
+        if (info.maxWithdrawableMsat == 0L) {
+            throw LnurlcashException.Protocol("the note is pending or burned")
+        }
         return when (val rotated = rotate(info.callback, k1)) {
             is MutationOutcome.Confirmed -> SettledNote(
                 k1 = rotated.value.k1,
@@ -332,7 +306,7 @@ public class LnurlcashClient(
                 callback = info.callback,
             )
             // Definitive: the service refused and burned nothing, so the
-            // exposed k1 and its signature are still the note. This is the
+            // original k1 and its signature still identify the note. This is the
             // only outcome the best-effort fallback may cover.
             is MutationOutcome.Rejected -> SettledNote(
                 k1 = k1,
@@ -358,7 +332,7 @@ public class LnurlcashClient(
     }
 
     public suspend fun fetchPayRequest(url: String): PayRequest {
-        val info = parsePayRequest(get(payRequestRequest(url)))
+        val info = parsePayRequest(send(payRequestRequest(url)))
         return PayRequest(
             callback = info.callback,
             minSendableMsat = info.minSendable.toLong(),
@@ -370,12 +344,13 @@ public class LnurlcashClient(
             commentAllowed = info.commentAllowed?.toLong(),
             mintToHash = info.mintToHash,
             namesMintOutput = info.namesMintOutput,
+            isLightningAddress = info.isLightningAddress,
         )
     }
 
     /** A plain LUD-06 invoice. Mints nothing: it names no output. */
     public suspend fun requestInvoice(payCallback: String, amountMsat: Long): Invoice {
-        val body = get(invoiceRequest(payCallback, amountMsat.toULong()))
+        val body = send(invoiceRequest(payCallback, amountMsat.toULong()))
         val invoice = parseInvoice(body, amountMsat.toULong())
         return Invoice(
             invoice = invoice.pr,
@@ -384,53 +359,48 @@ public class LnurlcashClient(
         )
     }
 
-    /**
-     * An invoice that mints a note the caller already holds the secret to.
-     *
-     * Persist [mintSecret] before paying the invoice this returns. The service
-     * only ever learns its hash, so it cannot help reconstruct it, and a paid
-     * invoice whose secret was lost is a note nobody can spend.
-     */
+    /** Request a mint invoice for a secret the caller has already persisted. */
     public suspend fun requestMintInvoice(
-        payCallback: String,
+        payRequest: PayRequest,
         amountMsat: Long,
         mintSecret: String,
-    ): Invoice {
-        val body = get(mintInvoiceRequest(payCallback, amountMsat.toULong(), mintSecret))
-        val invoice = parseInvoice(body, amountMsat.toULong())
-        return Invoice(
-            invoice = invoice.pr,
-            verifyUrl = invoice.verify,
-            disposable = invoice.disposable,
-        )
+    ): Invoice = requestMintQuote(payRequest, amountMsat) {
+        mintInvoiceRequest(payRequest.callback, amountMsat.toULong(), mintSecret)
     }
 
-    /**
-     * An invoice that mints a note to an output the caller already holds: a
-     * hash, or a Part 2 `cp1`.
-     *
-     * A hash goes as the LUD-12 comment and again as `h`, as
-     * [requestMintInvoice] sends it. A `cp1` goes as the comment alone,
-     * because `h` is a hash-only extension and a mint may refuse a key under
-     * it. Anything else is refused before any invoice exists, so a wallet
-     * never pays for a quote the service was always going to reject.
-     *
-     * Persist whatever stands behind [h] before paying the invoice this
-     * returns: this library never saw it and cannot help reconstruct it.
-     */
+    /** Request a mint invoice for a known bearer hash or cp1 output key. */
     public suspend fun requestMintInvoiceWithHash(
-        payCallback: String,
+        payRequest: PayRequest,
         amountMsat: Long,
         h: String,
-    ): Invoice {
-        val body = get(mintInvoiceRequestWithHash(payCallback, amountMsat.toULong(), h))
-        val invoice = parseInvoice(body, amountMsat.toULong())
-        return Invoice(
-            invoice = invoice.pr,
-            verifyUrl = invoice.verify,
-            disposable = invoice.disposable,
-        )
+    ): Invoice = requestMintQuote(payRequest, amountMsat) {
+        mintInvoiceRequestWithHash(payRequest.callback, amountMsat.toULong(), h)
     }
+
+    private suspend fun requestMintQuote(
+        payRequest: PayRequest,
+        amountMsat: Long,
+        buildRequest: () -> FfiRequest,
+    ): Invoice {
+        val fee = payRequest.mintFee?.toFfi()
+        if (!payRequest.namesMintOutput || fee == null) {
+            throw LnurlcashException.RequestRefused("the payRequest does not mint notes")
+        }
+        if (amountMsat !in payRequest.minSendableMsat..payRequest.maxSendableMsat ||
+            amountMsat <= 0 || mintCredit(amountMsat.toULong(), fee) == null
+        ) {
+            throw LnurlcashException.RequestRefused("the requested amount cannot mint a note")
+        }
+        val invoice = parseMintInvoice(send(buildRequest()), amountMsat.toULong(), fee)
+        return Invoice(invoice.pr, invoice.verify, invoice.disposable, invoice.creditMsat?.toLong())
+    }
+
+    public suspend fun fetchMeltStatus(verifyUrl: String): MeltStatus =
+        when (val result = parseMeltVerify(send(verifyRequest(verifyUrl)))) {
+            FfiMeltState.InFlight -> MeltStatus.InFlight
+            is FfiMeltState.Settled -> MeltStatus.Settled(result.preimage)
+            FfiMeltState.Failed -> MeltStatus.Failed
+        }
 
     /**
      * LUD-21: has this invoice settled?
@@ -440,7 +410,7 @@ public class LnurlcashClient(
      * note's credential.
      */
     public suspend fun fetchInvoiceStatus(verifyUrl: String): InvoiceStatus {
-        val result = parseVerify(get(verifyRequest(verifyUrl)))
+        val result = parseVerify(send(verifyRequest(verifyUrl)))
         return InvoiceStatus(
             settled = result.settled,
             preimage = result.preimage,
@@ -450,7 +420,7 @@ public class LnurlcashClient(
 
     /** Best-effort discovery. Experimental and optional; most services lack it. */
     public suspend fun fetchMintAddress(url: String): MintAddress {
-        val info = parseMintAddress(get(mintAddressRequest(url)))
+        val info = parseMintAddress(send(mintAddressRequest(url)))
         return MintAddress(
             callback = info.callback,
             payLink = info.payLink,
@@ -471,7 +441,7 @@ public class LnurlcashClient(
 
     // ---- the plumbing ----
 
-    private suspend fun get(request: FfiRequest): String {
+    private suspend fun send(request: FfiRequest): String {
         if (offline) {
             throw LnurlcashException.RequestRefused("offline mode is on - no request was made")
         }
@@ -480,7 +450,14 @@ public class LnurlcashClient(
                 "refusing to fetch that URL - only https, or http to a loopback or .onion host, is allowed",
             )
         }
-        val call = http.newCall(Request.Builder().url(request.url).get().build())
+        val builder = Request.Builder().url(request.url)
+        when (request.method) {
+            FfiMethod.GET -> builder.get()
+            FfiMethod.POST -> builder.post(
+                requireNotNull(request.body).toRequestBody("application/x-www-form-urlencoded".toMediaType()),
+            )
+        }
+        val call = transport.newCall(builder.build())
         return suspendCancellableCoroutine { continuation ->
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
@@ -516,20 +493,13 @@ public class LnurlcashClient(
         } catch (err: LnurlcashException) {
             return MutationOutcome.Rejected(err)
         }
-        // LUD-25's "Retrying a mutation" is what makes re-sending safe and
-        // what makes it useful: a service MUST answer this exact request with
-        // the success it returned the first time. The SAME FfiRequest goes out
-        // each attempt rather than a rebuilt one - the replay is matched on
-        // the k1 set, h, h2 and amount, so a regenerated secret would make the
-        // retry a different mutation and a second real burn.
-        //
-        // A melt is never re-sent: it carries pr, is paid out asynchronously,
-        // and a second request could ask for a second payment.
-        val attempts = if (kind == FfiMutationKind.MELT) 0 else mutationRetries.coerceAtLeast(0)
+        // Reuse the exact request and its secrets for any retry.
+        val attempts = mutationRetries.coerceAtLeast(0)
         var lost: MutationOutcome.Unknown? = null
         for (attempt in 0..attempts) {
             when (val outcome = attemptMutation(request, kind, onConfirmed)) {
                 is MutationOutcome.Unknown -> lost = outcome
+                is MutationOutcome.Rejected -> return lost ?: outcome
                 else -> return outcome
             }
         }
@@ -542,7 +512,7 @@ public class LnurlcashClient(
         onConfirmed: (uniffi.lnurlcash_core.FfiMutation) -> T,
     ): MutationOutcome<T> {
         val body = try {
-            get(request)
+            send(request)
         } catch (err: LnurlcashException.RequestRefused) {
             // nothing left the process - the note is untouched
             return MutationOutcome.Rejected(err)
